@@ -55,7 +55,7 @@ Keep the tail of each command's output for the report.
 
 ## 6. Audit and refactor
 
-Audit the **whole branch diff** against the default branch (committed and uncommitted). If the `swe-audit` skill is installed, invoke it with `diff <default-branch>`. Otherwise review the diff yourself for duplication, dead code, unclear names, magic values, missing error handling, mixed responsibilities, and untested logic.
+Audit the **whole branch diff** against the default branch (committed and uncommitted). If the `rstack-swe-audit` skill is installed, invoke it with `diff <default-branch>`. Otherwise review the diff yourself for duplication, dead code, unclear names, magic values, missing error handling, mixed responsibilities, and untested logic.
 
 Triage every finding:
 

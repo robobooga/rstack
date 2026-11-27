@@ -7,7 +7,7 @@ A plan-driven build loop shipped as Claude Code skills. One skill directory per 
 - `rstack` is the router. It picks a route and calls the other skills; it holds no build logic of its own.
 - `rstack-next` owns the done-gate (verify → audit → docs/learnings → plan → commit). Feature, Fix and Refactor routes pass it an item rather than editing the plan, so keep that logic in one place.
 - The `<!-- rstack:map -->` block written by `rstack-init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
-- `swe-audit` is a copy of the one in robobooga/skills. Port fixes between the two when either changes.
+- `rstack-swe-audit` is a copy of `swe-audit` in robobooga/skills, renamed to match the stack. Port fixes between the two when either changes.
 
 ## Rules
 

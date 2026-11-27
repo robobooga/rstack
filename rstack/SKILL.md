@@ -71,7 +71,7 @@ Use the Follow-up the request matched, or the request itself. If the user said o
 Read only. Nothing gets edited or committed.
 
 1. Scope: the branch diff against main when on a branch, uncommitted changes when on main, or the path the user named.
-2. Run `swe-audit` (`diff <main>` for a branch) and, when the diff touches input handling, auth, secrets, files, network, or dependencies, `security-audit` on the same scope. Run only the ones that are installed. If neither is, review the diff yourself.
+2. Run `rstack-swe-audit` (`diff <main>` for a branch) and, when the diff touches input handling, auth, secrets, files, network, or dependencies, `security-audit` on the same scope. Run only the ones that are installed. If neither is, review the diff yourself.
 3. Report the findings, most severe first. Offer, in one line, to apply the fixes in touched code or to queue the rest as Follow-ups.
 
 ### Plan

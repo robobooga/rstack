@@ -1,6 +1,6 @@
 ---
-name: swe-audit
-description: Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, magic numbers, function complexity, error handling, separation of concerns, Law of Demeter, comments, testing, logging, code smells, and state/mutability. Call /swe-audit for a targeted review of recently changed files; /swe-audit diff [base] to review everything the current branch changed relative to base (defaults to the repo's default branch); /swe-audit <path> to review a specific file or directory; /swe-audit full to sweep the entire codebase.
+name: rstack-swe-audit
+description: Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, magic numbers, function complexity, error handling, separation of concerns, Law of Demeter, comments, testing, logging, code smells, and state/mutability. Call /rstack-swe-audit for a targeted review of recently changed files; /rstack-swe-audit diff [base] to review everything the current branch changed relative to base (defaults to the repo's default branch); /rstack-swe-audit <path> to review a specific file or directory; /rstack-swe-audit full to sweep the entire codebase.
 ---
 
 # Code Audit
@@ -17,10 +17,10 @@ Determine which mode to use from how the skill was invoked:
 
 | Invocation | Mode | Execution Strategy |
 |---|---|---|
-| `/swe-audit` (no args) | **Targeted** | Run `git status` to identify recently modified files and audit those. |
-| `/swe-audit diff [base]` | **Diff** | Audit everything the current branch changed relative to `base` (default: the repo's default branch, from `origin/HEAD`, else `main`/`master`): `git diff <base>...HEAD` plus uncommitted changes. Read each changed file in full for context, but report only findings on changed lines or caused by them — including new code that duplicates existing code elsewhere. Use the Targeted output, grouped by file. |
-| `/swe-audit <path>` | **Targeted** | Read and audit that specific file or directory. |
-| `/swe-audit full` | **Full sweep** | Walk the codebase. |
+| `/rstack-swe-audit` (no args) | **Targeted** | Run `git status` to identify recently modified files and audit those. |
+| `/rstack-swe-audit diff [base]` | **Diff** | Audit everything the current branch changed relative to `base` (default: the repo's default branch, from `origin/HEAD`, else `main`/`master`): `git diff <base>...HEAD` plus uncommitted changes. Read each changed file in full for context, but report only findings on changed lines or caused by them — including new code that duplicates existing code elsewhere. Use the Targeted output, grouped by file. |
+| `/rstack-swe-audit <path>` | **Targeted** | Read and audit that specific file or directory. |
+| `/rstack-swe-audit full` | **Full sweep** | Walk the codebase. |
 
 ### Critical Behavioral Constraints:
 1. **Output Token Management (Full Sweep Only):** If a full sweep reveals dozens of violations, **do not list them all**. Limit the "Findings" section to the **top 15 highest-impact violations** (prioritizing Error Handling, Testing, and State issues) to avoid running out of output tokens. The score matrix should still reflect the total codebase health.
