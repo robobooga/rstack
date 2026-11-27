@@ -41,7 +41,7 @@ Create the branch from the up-to-date default branch, following the map's conven
 
 ## 4. Build
 
-Build the item. Where the project has tests, add tests for the new behavior — assert on observable outcomes, not internals. For a bug, reproduce it first and keep the reproduction as a test.
+Build the item. Where the project has tests, add tests for the new behavior — assert on observable outcomes, not internals. For a bug, reproduce it first and keep the reproduction as a test. If you can't reproduce it, stop and report what you tried. For a refactor, behavior must not change: run verify before starting so you know it was green, and change a test only when it was coupled to internals, never its assertions about behavior.
 
 ## 5. Verify
 
@@ -82,7 +82,7 @@ In **foreign** mode, learnings go to `CLAUDE.local.md`. If one would help the re
 
 ## 8. Update the plan
 
-Tick the item (`- [x]`) in place. Add the audit's follow-ups under **Follow-ups**. If you split the item, the remaining sub-items stay unchecked.
+Tick the item (`- [x]`) in place. If the item was passed in and wasn't in the plan, add it as a ticked item above the first unchecked one, so the plan still records what was built. If it came from **Follow-ups**, remove it from there. Add the audit's follow-ups under **Follow-ups**. If you split the item, the remaining sub-items stay unchecked.
 
 In foreign mode with a tracker as the plan, don't modify the tracker — put the follow-ups in the report.
 
