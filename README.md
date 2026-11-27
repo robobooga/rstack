@@ -5,10 +5,10 @@ A small build loop for planned work, as Claude Code skills. "Done" means correct
 ## Install
 
 ```bash
-npx skills add robobooga/rstack --skill '*'
+npx skills add robobooga/rstack
 ```
 
-This installs the whole stack, including `swe-audit`, which `/rstack-next` uses for its audit step. To install only one piece, name it instead, e.g. `--skill rstack-commit`.
+Pick the skills to install from the list, or add `--skill '*'` to install all of them without the prompt. The whole stack includes `swe-audit`, which `/rstack-next` uses for its audit step, so keep it selected unless you already have it.
 
 The Review and Plan routes also use `security-audit` and `deep-dive` when they're installed. Both are in [robobooga/skills](https://github.com/robobooga/skills).
 
