@@ -39,6 +39,15 @@ Run each candidate once. Record the ones that work; for ones that fail on a clea
 
 If the project has no tests or checks at all, record `verify: none` explicitly — `/rstack-next` will then label its commits unverified instead of claiming done.
 
+## 2b. Choose where the decision log lives
+
+`/rstack-next` appends one row per checkpoint (item picked, split, verify result, audit triage, skipped steps) to a TSV decision log, so later sessions can see why an item went the way it did.
+
+- **Own mode**: ask once. **Committed** (`docs/decisions.tsv`, travels with the branch and lands with it, visible to anyone who reads the repo) or **local** (`.rstack/decisions.tsv`, never committed). For local, add `.rstack/` to `.git/info/exclude`.
+- **Foreign mode**: always local, `.rstack/decisions.tsv`. Don't ask.
+
+Don't create the file. `/rstack-next` writes the header on its first row.
+
 ## 3a. Own mode — scaffold the docs
 
 1. Look for existing plan/PRD/architecture docs under any name (`docs/plan.md`, `TODO.md`, `ROADMAP.md`, `docs/architecture.md`, …). **Map existing files rather than creating duplicates.**
@@ -68,6 +77,7 @@ Append (or replace) exactly one block, keeping the HTML markers so skills can fi
 - how-it-works: docs/HOW-IT-WORKS.md
 - other docs: README.md
 - learnings: CLAUDE.md
+- decisions: docs/decisions.tsv (committed)
 - conventions: conventional commits, type(component): subject; branches feat/<slug>, fix/<slug>
 - components: api, auth, billing, web
 - verify:
@@ -76,7 +86,7 @@ Append (or replace) exactly one block, keeping the HTML markers so skills can fi
 <!-- /rstack:map -->
 ```
 
-`main` is the repo's real default branch (`git symbolic-ref refs/remotes/origin/HEAD`, else whichever of `main`/`master` exists). `components` is the list of commit scopes `rstack-commit` should use: scopes already in `git log`, else the top-level modules or workspace packages. Omit keys that don't apply; `plan` may be a tracker reference like `github issues, label:ready`.
+`main` is the repo's real default branch (`git symbolic-ref refs/remotes/origin/HEAD`, else whichever of `main`/`master` exists). `components` is the list of commit scopes `rstack-commit` should use: scopes already in `git log`, else the top-level modules or workspace packages. `decisions` is the log path plus `(committed)` or `(local)`. Omit keys that don't apply; `plan` may be a tracker reference like `github issues, label:ready`.
 
 ## Templates
 
@@ -118,4 +128,4 @@ Append (or replace) exactly one block, keeping the HTML markers so skills can fi
 
 ## Report
 
-Finish with: the mode, the map as written, files created, verify commands and whether each passed, and any warnings (gitignored docs, failing checks, `verify: none`). Do not commit — leave that to the user or `/rstack-next`.
+Finish with: the mode, the map as written, where the decision log goes, files created, verify commands and whether each passed, and any warnings (gitignored docs, failing checks, `verify: none`). Do not commit — leave that to the user or `/rstack-next`.
