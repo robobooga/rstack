@@ -1,9 +1,9 @@
 ---
-name: rstack
-description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, new feature, bug fix, refactor, review, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:rstack with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
+name: go
+description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, new feature, bug fix, refactor, review, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:go with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
 ---
 
-# rstack
+# rstack:go
 
 One command, any outcome. Read the request and the repo state, pick **one route**, say which in one line, then run it. The routes reuse the rstack skills, so every route that changes code finishes the same way: verified, audited, documented, recorded, committed on a branch, stopped.
 

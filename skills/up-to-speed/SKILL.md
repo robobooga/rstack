@@ -18,7 +18,7 @@ Rebuild the picture of a project from what's on disk: the plan, git, the decisio
 
 The `<!-- rstack:map -->` block in `CLAUDE.md`, or `CLAUDE.local.md`. Note mode, main branch, plan, learnings file, decision log, verify commands.
 
-No map → the project isn't set up for rstack. Still report what git shows (steps 2 and 3), skip the plan parts, and suggest `/rstack:rstack` to set it up.
+No map → the project isn't set up for rstack. Still report what git shows (steps 2 and 3), skip the plan parts, and suggest `/rstack:go` to set it up.
 
 ## 2. Read git
 
@@ -66,11 +66,11 @@ Name one state, the first that fits:
 | State | Signs | Suggested command |
 |---|---|---|
 | **Interrupted** | A rebase, merge, or cherry-pick stopped halfway | Finish or abort it by hand. Give both commands |
-| **Mid-item** | On an rstack branch with uncommitted changes, or commits whose plan item isn't ticked yet | `/rstack:rstack` (resumes the item) |
+| **Mid-item** | On an rstack branch with uncommitted changes, or commits whose plan item isn't ticked yet | `/rstack:go` (resumes the item) |
 | **Dirty on main** | Uncommitted changes on main | None. The user decides what they are |
-| **Ready to land** | An rstack branch committed and ticked, not merged, own mode | `/rstack:rstack land it` |
-| **Ready for next** | On main, clean, with an unchecked unblocked item | `/rstack:rstack` |
-| **Plan empty** | No unchecked unblocked items | `/rstack:rstack plan …`, or a Follow-up via `/rstack:rstack refactor …` |
+| **Ready to land** | An rstack branch committed and ticked, not merged, own mode | `/rstack:go land it` |
+| **Ready for next** | On main, clean, with an unchecked unblocked item | `/rstack:go` |
+| **Plan empty** | No unchecked unblocked items | `/rstack:go plan …`, or a Follow-up via `/rstack:go refactor …` |
 
 Several unlanded branches → list them all, and base the state on the current branch.
 
