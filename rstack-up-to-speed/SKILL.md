@@ -5,7 +5,7 @@ description: "Bring the user or a fresh agent up to speed on an rstack project �
 
 # rstack up to speed
 
-Rebuild the picture of a project from what's on disk: the plan, git, and the docs. Nothing from earlier conversation is assumed. A new session, a fresh agent, or the next iteration of a loop should be able to act on the report alone.
+Rebuild the picture of a project from what's on disk: the plan, git, the decision log, and the docs. Nothing from earlier conversation is assumed. A new session, a fresh agent, or the next iteration of a loop should be able to act on the report alone.
 
 **Read only.** Never edit, commit, stash, check out, fetch, or pull. If something needs fixing, say so in the report.
 
@@ -16,7 +16,7 @@ Rebuild the picture of a project from what's on disk: the plan, git, and the doc
 
 ## 1. Read the map
 
-The `<!-- rstack:map -->` block in `CLAUDE.md`, or `CLAUDE.local.md`. Note mode, main branch, plan, learnings file, verify commands.
+The `<!-- rstack:map -->` block in `CLAUDE.md`, or `CLAUDE.local.md`. Note mode, main branch, plan, learnings file, decision log, verify commands.
 
 No map → the project isn't set up for rstack. Still report what git shows (steps 2 and 3), skip the plan parts, and suggest `/rstack` to set it up.
 
@@ -49,6 +49,16 @@ If the plan is a tracker (`github issues, label:ready`) and its CLI is available
 
 Read only what the report needs. Don't read PRD or HOW-IT-WORKS unless a commit in the window changed them. Then a one-line note of what changed is enough.
 
+## 3b. Read the decision log
+
+If the map has a `decisions` path and the file exists, read its rows in the window (by `ts`), at most the last 50 (`tail -n 50`). Columns: `ts, branch, phase, decision, why, evidence, result`.
+
+- **In progress**: for each unlanded branch, its last row says which step it reached. Use it for "what's left".
+- **Watch**: rows whose result is `unverified` or `open`, and every `skip` row with its reason.
+- **Why**: when a plan item was split or a Follow-up queued, the row's `why` is the one-line reason. Quote it rather than guessing.
+
+A row whose decision starts `corrects row <n>:` supersedes line `n` of the file. The format is owned by `rstack-next`'s Decision log section. If the log and git disagree (a `verify green` row on a branch with an `[unverified]` commit), report the mismatch. No `decisions` key or no file → skip this step silently.
+
 ## 4. Work out the state
 
 Name one state, the first that fits:
@@ -76,7 +86,7 @@ Done
 In progress
 - <branch>: <item>, <what's left>
 Watch
-- <unverified commits, blocked items, stashes, unpushed count, interrupted ops>
+- <unverified commits, blocked items, skipped steps or open rows from the log, stashes, unpushed count, interrupted ops>
 Up next
 - <next unchecked item>  ·  <n> follow-ups queued
 Changed docs
