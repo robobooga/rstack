@@ -1,0 +1,108 @@
+---
+name: rstack-next
+description: Build the next item in the project plan, all the way to done — on its own branch, verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, committed. Stops at the commit; never pushes, opens PRs, or merges. Use when the user says "build the next thing", "next item", "continue the plan", "what's next", or starts a session wanting to pick up planned work. Pass item text or a number to pick a specific item.
+---
+
+# rstack next
+
+"Done" means **correct, clean, documented, and recorded** — not just correct. Every step below is part of done. Copy the checklist into your task list at the start; a step you skip stays on the list as `skip: <reason>`, never silently dropped.
+
+```
+[ ] 1. Load the map
+[ ] 2. Preflight git and pick the item
+[ ] 3. Branch
+[ ] 4. Build
+[ ] 5. Verify
+[ ] 6. Audit and refactor
+[ ] 7. Update docs and learnings
+[ ] 8. Update the plan
+[ ] 9. Commit and stop
+```
+
+## 1. Load the map
+
+Read the `<!-- rstack:map -->` block from `CLAUDE.md`, or `CLAUDE.local.md` in foreign mode. It gives the plan, docs, learnings file, default branch, conventions, and verify commands.
+
+No map → stop and tell the user to run `/rstack-init`. Don't improvise paths.
+
+## 2. Preflight git and pick the item
+
+- **Dirty working tree** → stop and ask. Never stash or discard someone's changes.
+- **On an rstack branch with work in progress** → this is a resumed item. Confirm with the user, then continue from the first unfinished step.
+- **On the default branch** → if it tracks a remote, `git pull --ff-only`. If that fails, stop and report.
+
+Pick the item: the argument if given, otherwise the first unchecked `- [ ]` in the plan, top to bottom, skipping `(blocked: …)`. Read the PRD and HOW-IT-WORKS sections relevant to it.
+
+If the item is too big for one branch or too vague to verify, split it in the plan into sub-items and take the first. If you can't tell what "done" means for it, ask now — once — before building.
+
+## 3. Branch
+
+Create the branch from the up-to-date default branch, following the map's conventions (default: `feat/<slug>`, `fix/<slug>`, `chore/<slug>`). All work happens here.
+
+## 4. Build
+
+Build the item. Where the project has tests, add tests for the new behavior — assert on observable outcomes, not internals. For a bug, reproduce it first and keep the reproduction as a test.
+
+## 5. Verify
+
+Run **every** verify command from the map. All must pass.
+
+- Fix failures at the root cause. Never weaken, skip, or delete a test to get green.
+- If the change is user-visible and you can exercise it (run the CLI, hit the endpoint, drive the UI), do that too — passing tests are evidence, not proof.
+- `verify: none` → the work is **unverified**. Say so in the commit message and report; never call it done.
+
+Keep the tail of each command's output for the report.
+
+## 6. Audit and refactor
+
+Audit the **whole branch diff** against the default branch (committed and uncommitted). If the `swe-audit` skill is installed, invoke it with `diff <default-branch>`. Otherwise review the diff yourself for duplication, dead code, unclear names, magic values, missing error handling, mixed responsibilities, and untested logic.
+
+Triage every finding:
+
+| Finding | Action |
+|---|---|
+| In code this branch touched, local fix | **Apply it now** |
+| In code this branch didn't touch | Add to the plan's **Follow-ups** — don't fix |
+| Structural (redesigning a module, moving a boundary), even in touched code | Add to **Follow-ups** with a one-line why — don't rewrite quietly |
+
+Duplication between new code and existing code counts as touched: reuse or extract the existing code rather than leaving a second copy.
+
+After applying fixes, **re-run all verify commands**.
+
+## 7. Update docs and learnings
+
+Docs — update what the change made stale, nothing more:
+- **HOW-IT-WORKS**: new or changed architecture, flows, data, or a decision worth a "why" entry.
+- **PRD**: only if scope or requirements actually changed.
+- **README / user docs**: user-visible behavior, setup, commands, config.
+
+Learnings — write to the map's learnings file only what is **persistent and non-obvious**: a gotcha that cost time, a convention the code doesn't make obvious, a command that must be run a particular way, a constraint from outside the code. Not: what you just built, anything the code or git history already says, anything only relevant to this item. Edit an existing entry rather than adding a near-duplicate. Nothing qualifying → write nothing.
+
+In **foreign** mode, learnings go to `CLAUDE.local.md`. If one would help the repo's own team, list it in the report as a proposal instead of writing their `CLAUDE.md`.
+
+## 8. Update the plan
+
+Tick the item (`- [x]`) in place. Add the audit's follow-ups under **Follow-ups**. If you split the item, the remaining sub-items stay unchecked.
+
+In foreign mode with a tracker as the plan, don't modify the tracker — put the follow-ups in the report.
+
+## 9. Commit and stop
+
+Commit on the branch with the `rstack-commit` skill: `type(component): subject`, split into logical commits, plan/docs/learnings updates committed with the change they belong to, unverified work marked. If `rstack-commit` isn't installed, follow the same format by hand, or the repo's own convention if it has a different one.
+
+**Stop here.** Do not push, open a PR, or merge — the user does that, or runs `/rstack-land`.
+
+## Report
+
+Keep it short:
+
+```
+✓ <item>  on <branch>  (<n> commits)
+Verify:     <command> ✓ … (or UNVERIFIED: why)
+Audit:      <n> fixes applied · <n> follow-ups queued
+Docs:       <files touched, or none>
+Learnings:  <entries added, or none>
+Next up:    <next unchecked item>
+```
+
+Then list anything the user must decide: proposed learnings for a foreign repo, blocked items, or a split you made.
