@@ -7,7 +7,7 @@ description: Single entry point for the rstack build loop — describe the outco
 
 One command, any outcome. Read the request and the repo state, pick **one route**, say which in one line, then run it. The routes reuse the rstack skills, so every route that changes code finishes the same way: verified, audited, documented, recorded, committed on a branch, stopped.
 
-The individual skills (`/rstack-init`, `/rstack-next`, `/rstack-land`, `/rstack-commit`) still work on their own. This skill only decides which to run and with what input.
+The individual skills (`/rstack-init`, `/rstack-next`, `/rstack-land`, `/rstack-commit`, `/rstack-up-to-speed`) still work on their own. This skill only decides which to run and with what input.
 
 ## 1. Read the state
 
@@ -23,16 +23,17 @@ Go down this list and take the **first** match.
 
 | # | Condition | Route |
 |---|---|---|
-| 1 | No map, and the route isn't Review | **Setup**, then continue routing the original request |
-| 2 | On an rstack branch with unfinished work, and the request doesn't name different work | **Next** (resume) |
-| 3 | "land", "merge", "ship it", "merge to main" | **Land** |
-| 4 | "review", "audit", "is this safe", "check my changes" | **Review** |
-| 5 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once | **Plan** |
-| 6 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
-| 7 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
-| 8 | "clean up", "refactor", "tidy", "simplify", "pay down" with no behavior change | **Refactor** |
-| 9 | A specific new behavior or change | **Feature** |
-| 10 | No request, or "next", "continue", "what's next" | **Next** if the plan has an unchecked item. Otherwise report the state and suggest a route |
+| 1 | "catch me up", "where are we", "what's been done", "status", "up to speed" | **Up to speed** |
+| 2 | No map, and the route isn't Review | **Setup**, then continue routing the original request |
+| 3 | On an rstack branch with unfinished work, and the request doesn't name different work | **Next** (resume) |
+| 4 | "land", "merge", "ship it", "merge to main" | **Land** |
+| 5 | "review", "audit", "is this safe", "check my changes" | **Review** |
+| 6 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once | **Plan** |
+| 7 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
+| 8 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
+| 9 | "clean up", "refactor", "tidy", "simplify", "pay down" with no behavior change | **Refactor** |
+| 10 | A specific new behavior or change | **Feature** |
+| 11 | No request, or "next", "continue", "what's next" | **Next** if the plan has an unchecked item. Otherwise take **Up to speed** |
 
 **When it's unclear**, take the most likely route and say why in the route line. Ask only when two routes would do substantially different work, for example a request that could be a small fix or a redesign. Ask once, with the two options.
 
@@ -45,6 +46,9 @@ Route: Fix — "login 500s on empty password" isn't in the plan and describes a 
 ```
 
 ## 3. Routes
+
+### Up to speed
+Run `rstack-up-to-speed`, passing on any `since` or `brief` from the request. Read only, works without a map, and never resumes or builds anything, even on a branch with work in progress.
 
 ### Setup
 Run `rstack-init`. If the user's request wasn't just "set up", continue routing it once the map exists. Setup leaves files uncommitted, and `rstack-next` stops on a dirty tree, so in **own** mode commit the setup with `rstack-commit` (`chore(rstack): …`) before continuing. Foreign mode writes only excluded files, so nothing to commit.

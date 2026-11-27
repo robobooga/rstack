@@ -24,6 +24,7 @@ Say what you want in plain words. `/rstack` reads your request plus the project'
 /rstack review my changes                → Review    swe-audit + security-audit, read only
 /rstack plan the onboarding rewrite      → Plan      break it into plan items
 /rstack land it                          → Land      rebase, re-verify, merge (own projects)
+/rstack where are we                     → Up to speed  what's done, in progress, next (read only)
 ```
 
 The first run in a project sets it up (Setup route) before doing what you asked. Every route that changes code ends the same way: verified, audited, docs and learnings updated, plan ticked, committed on its own branch, then it stops. It never pushes.
@@ -38,6 +39,7 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 /rstack-land     (own projects) rebase → re-verify → merge to main
 /rstack-commit   type(component): subject commits, used by next and land
 /swe-audit       code-quality audit; rstack-next runs it on the branch diff
+/rstack-up-to-speed  read-only catch-up from plan + git; `brief` for the top of each loop iteration
 ```
 
 ## Skills
@@ -50,6 +52,7 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 | [rstack-land](rstack-land/) | Merge a finished rstack branch into the default branch in your own projects — rebase, re-verify, fast-forward merge, clean up. Never pushes unless asked. |
 | [rstack-next](rstack-next/) | Build the next plan item to done on its own branch — verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, committed. Stops at the commit. |
 | [swe-audit](swe-audit/) | Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, complexity, error handling, separation of concerns, testing, code smells. Targeted, branch-diff, and full-sweep modes. |
+| [rstack-up-to-speed](rstack-up-to-speed/) | Bring the user or a fresh agent up to speed on an rstack project — what's built and landed, in progress, blocked or unverified, what's next, and the one command to run next. Read only, with a `brief` form for loops. |
 
 ## License
 
