@@ -35,11 +35,12 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 
 ```
 /rstack-init         once per project: docs layout + map of plan, docs, verify commands
-/rstack-next         plan item → branch → build → verify → audit/refactor → docs & learnings → tick plan → commit
+/rstack-next         plan item → branch → build → verify → audit/refactor → docs & learnings → tick plan → commit,
+                     logging each decision to a TSV decision log
 /rstack-land         (own projects) rebase → re-verify → merge to main
 /rstack-commit       type(component): subject commits, used by next and land
 /rstack-swe-audit    code-quality audit; rstack-next runs it on the branch diff
-/rstack-up-to-speed  read-only catch-up from plan + git; `brief` for the top of each loop iteration
+/rstack-up-to-speed  read-only catch-up from plan + git + decision log; `brief` for the top of each loop iteration
 ```
 
 ## Skills

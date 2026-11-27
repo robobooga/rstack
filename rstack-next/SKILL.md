@@ -19,6 +19,33 @@ description: Build the next item in the project plan, all the way to done — on
 [ ] 9. Commit and stop
 ```
 
+## Decision log
+
+Steps marked **Log** append one row to the map's `decisions` file, so a later session can see why the item went the way it did without this conversation. Log decisions and checkpoints, not every action: about 5–8 rows per item.
+
+Columns, tab-separated, one line per row:
+
+```
+ts	branch	phase	decision	why	evidence	result
+```
+
+- **phase**: `pick`, `resume`, `split`, `build` (a fork in the design you chose, and the option you didn't take), `verify`, `audit`, or `skip`.
+- **decision** and **why**: one plain sentence each.
+- **evidence**: a pointer, never prose. One of: a commit SHA, a `path` or `path:line`, or `cmd: <verify command>`.
+- **result**: a short outcome: `started`, `green`, `failed then fixed`, `3 fixed · 2 queued`, `unverified`. Use `open` only for something still unresolved that needs the user. `rstack-up-to-speed` flags every `open` and `unverified` row.
+
+Append with one `printf`, writing the header first if the file doesn't exist. Keep every cell on one line with no tabs, and rewrite any text that has them:
+
+```bash
+log=docs/decisions.tsv   # the map's decisions path
+[ -f "$log" ] || printf 'ts\tbranch\tphase\tdecision\twhy\tevidence\tresult\n' > "$log"
+printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$(git branch --show-current)" verify "ran every verify command" "gate for commit" "cmd: npm test" green >> "$log"
+```
+
+The log is append-only. A wrong row gets a new row that corrects it, with a decision that starts `corrects row <n>:`, where `n` is the wrong row's line number in the file (append-only keeps line numbers stable; `ts` isn't unique). Never edit or delete a row, including rows from earlier items.
+
+No `decisions` key in the map → skip logging, and say once in the report: `no decision log: re-run /rstack-init to add one`.
+
 ## 1. Load the map
 
 Read the `<!-- rstack:map -->` block from `CLAUDE.md`, or `CLAUDE.local.md` in foreign mode. It gives the plan, docs, learnings file, default branch, conventions, and verify commands.
@@ -28,12 +55,12 @@ No map → stop and tell the user to run `/rstack-init`. Don't improvise paths.
 ## 2. Preflight git and pick the item
 
 - **Dirty working tree** → stop and ask. Never stash or discard someone's changes.
-- **On an rstack branch with work in progress** → this is a resumed item. Confirm with the user, then continue from the first unfinished step.
+- **On an rstack branch with work in progress** → this is a resumed item. Confirm with the user, then continue from the first unfinished step. Read this branch's last rows in the log to see where it stopped. **Log** `resume`.
 - **On the default branch** → if it tracks a remote, `git pull --ff-only`. If that fails, stop and report.
 
-Pick the item: the argument if given, otherwise the first unchecked `- [ ]` in the plan, top to bottom, skipping `(blocked: …)`. Read the PRD and HOW-IT-WORKS sections relevant to it.
+Pick the item: the argument if given, otherwise the first unchecked `- [ ]` in the plan, top to bottom, skipping `(blocked: …)`. Read the PRD and HOW-IT-WORKS sections relevant to it. **Log** `pick`: the item, why this one (first unchecked, passed in, or a Follow-up), evidence the plan's path (not a line number, since step 8 can shift it).
 
-If the item is too big for one branch or too vague to verify, split it in the plan into sub-items and take the first. If you can't tell what "done" means for it, ask now — once — before building.
+If the item is too big for one branch or too vague to verify, split it in the plan into sub-items and take the first. **Log** `split`: how you split it and why. If you can't tell what "done" means for it, ask now — once — before building.
 
 ## 3. Branch
 
@@ -42,6 +69,8 @@ Create the branch from the up-to-date default branch, following the map's conven
 ## 4. Build
 
 Build the item. Where the project has tests, add tests for the new behavior — assert on observable outcomes, not internals. For a bug, reproduce it first and keep the reproduction as a test. If you can't reproduce it, stop and report what you tried. For a refactor, behavior must not change: run verify before starting so you know it was green, and change a test only when it was coupled to internals, never its assertions about behavior.
+
+**Log** `build` for each real fork: two workable designs and you picked one, or you went past what the item said. Not for routine choices.
 
 ## 5. Verify
 
@@ -52,6 +81,8 @@ Run **every** verify command from the map. All must pass.
 - `verify: none` → the work is **unverified**. Say so in the commit message and report; never call it done.
 
 Keep the tail of each command's output for the report.
+
+**Log** `verify`: one row per run of the verify set, evidence `cmd: <command>` for the command that decided the result. If it failed first, say what the root cause was in `why`. Log `verify: none` as result `unverified`.
 
 ## 6. Audit and refactor
 
@@ -68,6 +99,8 @@ Triage every finding:
 Duplication between new code and existing code counts as touched: reuse or extract the existing code rather than leaving a second copy.
 
 After applying fixes, **re-run all verify commands**.
+
+**Log** `audit`: the count of fixes applied and follow-ups queued, evidence the plan's Follow-ups `path:line` or the audited `path`.
 
 ## 7. Update docs and learnings
 
@@ -88,6 +121,14 @@ In foreign mode with a tracker as the plan, don't modify the tracker — put the
 
 ## 9. Commit and stop
 
+Before committing, check the rows this item added (any step skipped gets a `skip` row with the reason first):
+
+- a SHA resolves with `git cat-file -e <sha>`
+- a `path` or `path:line` exists, and the line is within the file
+- a `cmd:` is one of the map's verify commands
+
+A row that fails gets a correcting row with evidence that resolves. A committed log (`(committed)` in the map) goes in the same commit as the plan update. A local log is never committed.
+
 Commit on the branch with the `rstack-commit` skill: `type(component): subject`, split into logical commits, plan/docs/learnings updates committed with the change they belong to, unverified work marked. If `rstack-commit` isn't installed, follow the same format by hand, or the repo's own convention if it has a different one.
 
 **Stop here.** Do not push, open a PR, or merge — the user does that, or runs `/rstack-land`.
@@ -102,6 +143,7 @@ Verify:     <command> ✓ … (or UNVERIFIED: why)
 Audit:      <n> fixes applied · <n> follow-ups queued
 Docs:       <files touched, or none>
 Learnings:  <entries added, or none>
+Log:        <n> rows, evidence checked (or: no decision log)
 Next up:    <next unchecked item>
 ```
 

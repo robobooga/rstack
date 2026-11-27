@@ -6,6 +6,7 @@ A plan-driven build loop shipped as Claude Code skills. One skill directory per 
 
 - `rstack` is the router. It picks a route and calls the other skills; it holds no build logic of its own.
 - `rstack-next` owns the done-gate (verify → audit → docs/learnings → plan → commit). Feature, Fix and Refactor routes pass it an item rather than editing the plan, so keep that logic in one place.
+- `rstack-next` owns the decision log format (columns, phases, results, correction rows). `rstack-up-to-speed` reads it. Change both together.
 - The `<!-- rstack:map -->` block written by `rstack-init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
 - `rstack-swe-audit` is a copy of `swe-audit` in robobooga/skills, renamed to match the stack. Port fixes between the two when either changes.
 
@@ -32,6 +33,7 @@ When a skill is added, renamed, or removed, update `README.md`: the Skills table
 - how-it-works: docs/HOW-IT-WORKS.md
 - other docs: README.md
 - learnings: CLAUDE.md
+- decisions: .rstack/decisions.tsv (local)
 - conventions: conventional commits, type(component): subject, one line; component is the skill name without `rstack-` (`next`, `land`, …), `rstack` for the router and cross-cutting; branches feat/<slug>, fix/<slug>, chore/<slug>
 - components: rstack, init, next, land, commit, swe-audit, up-to-speed, readme
 - verify:
