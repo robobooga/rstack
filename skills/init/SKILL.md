@@ -41,7 +41,7 @@ If the project has no tests or checks at all, record `verify: none` explicitly â
 
 ## 2b. Choose where the decision log lives
 
-`/rstack:next` appends one row per checkpoint (item picked, split, verify result, audit triage, skipped steps) to a TSV decision log, so later sessions can see why an item went the way it did.
+`/rstack:next` appends one row per checkpoint (item picked, split, verify result, audit triage, crossfire result, skipped steps) to a TSV decision log, so later sessions can see why an item went the way it did.
 
 - **Own mode**: ask once. **Committed** (`docs/decisions.tsv`, travels with the branch and lands with it, visible to anyone who reads the repo) or **local** (`.rstack/decisions.tsv`, never committed). For local, add `.rstack/` to `.git/info/exclude`.
 - **Foreign mode**: always local, `.rstack/decisions.tsv`. Don't ask.

@@ -7,7 +7,7 @@ description: Single entry point for the rstack build loop — describe the outco
 
 One command, any outcome. Read the request and the repo state, pick **one route**, say which in one line, then run it. The routes reuse the rstack skills, so every route that changes code finishes the same way: verified, audited, documented, recorded, committed on a branch, stopped.
 
-The individual skills (`/rstack:init`, `/rstack:next`, `/rstack:land`, `/rstack:commit`, `/rstack:up-to-speed`) still work on their own. This skill only decides which to run and with what input.
+The individual skills (`/rstack:init`, `/rstack:next`, `/rstack:land`, `/rstack:commit`, `/rstack:crossfire`, `/rstack:up-to-speed`) still work on their own. This skill only decides which to run and with what input.
 
 ## 1. Read the state
 

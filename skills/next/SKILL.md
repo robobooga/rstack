@@ -1,6 +1,6 @@
 ---
 name: next
-description: Build the next item in the project plan, all the way to done — on its own branch, verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, committed. Stops at the commit; never pushes, opens PRs, or merges. Use when the user says "build the next thing", "next item", "continue the plan", "what's next", or starts a session wanting to pick up planned work. Pass item text or a number to pick a specific item.
+description: Build the next item in the project plan, all the way to done — on its own branch, verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, cross-examined by a critic, committed. Stops at the commit; never pushes, opens PRs, or merges. Use when the user says "build the next thing", "next item", "continue the plan", "what's next", or starts a session wanting to pick up planned work. Pass item text or a number to pick a specific item.
 ---
 
 # rstack next
@@ -16,7 +16,8 @@ description: Build the next item in the project plan, all the way to done — on
 [ ] 6. Audit and refactor
 [ ] 7. Update docs and learnings
 [ ] 8. Update the plan
-[ ] 9. Commit and stop
+[ ] 9. Crossfire
+[ ] 10. Commit and stop
 ```
 
 ## Decision log
@@ -29,7 +30,7 @@ Columns, tab-separated, one line per row:
 ts	branch	phase	decision	why	evidence	result
 ```
 
-- **phase**: `pick`, `resume`, `split`, `build` (a fork in the design you chose, and the option you didn't take), `verify`, `audit`, or `skip`.
+- **phase**: `pick`, `resume`, `split`, `build` (a fork in the design you chose, and the option you didn't take), `verify`, `audit`, `crossfire`, or `skip`.
 - **decision** and **why**: one plain sentence each.
 - **evidence**: a pointer, never prose. One of: a commit SHA, a `path` or `path:line`, or `cmd: <verify command>`.
 - **result**: a short outcome: `started`, `green`, `failed then fixed`, `3 fixed · 2 queued`, `unverified`. Use `open` only for something still unresolved that needs the user. `rstack:up-to-speed` flags every `open` and `unverified` row.
@@ -119,7 +120,13 @@ Tick the item (`- [x]`) in place. If the item was passed in and wasn't in the pl
 
 In foreign mode with a tracker as the plan, don't modify the tracker — put the follow-ups in the report.
 
-## 9. Commit and stop
+## 9. Crossfire
+
+Run `rstack:crossfire` with `diff <default-branch>` and `item` followed by the item text, verbatim. This is the last look before commit: a fresh critic nitpicks the whole branch, including the docs and plan changes. You answer each objection by accepting and fixing it, defending it with evidence, or deferring it to Follow-ups. Crossfire re-runs verify itself if it fixed anything. Log that run as a `verify` row like step 5's, so the log's last green matches the code being committed.
+
+**Log** `crossfire`: decision `<n> objections`, result `<n> accepted · <n> defended · <n> deferred`. Evidence is the `path:line` of the first accepted fix, or the plan's Follow-ups `path:line` if it only deferred, or the plan's path if it changed nothing. Log each objection still disputed after the rebuttal round as its own `crossfire` row with result `open`. Open rows don't block the commit, but the report lists them. When the user settles one, append a `corrects row <n>: resolved, <how>` row. `rstack:up-to-speed` then stops flagging it. If crossfire was skipped, log `skip` with its reason.
+
+## 10. Commit and stop
 
 Before committing, check the rows this item added (any step skipped gets a `skip` row with the reason first):
 
@@ -141,10 +148,11 @@ Keep it short:
 ✓ <item>  on <branch>  (<n> commits)
 Verify:     <command> ✓ … (or UNVERIFIED: why)
 Audit:      <n> fixes applied · <n> follow-ups queued
+Crossfire:  <n> accepted · <n> defended · <n> deferred · <n> open
 Docs:       <files touched, or none>
 Learnings:  <entries added, or none>
 Log:        <n> rows, evidence checked (or: no decision log)
 Next up:    <next unchecked item>
 ```
 
-Then list anything the user must decide: proposed learnings for a foreign repo, blocked items, or a split you made.
+Then list anything the user must decide: open crossfire objections, proposed learnings for a foreign repo, blocked items, or a split you made.
