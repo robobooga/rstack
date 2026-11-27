@@ -22,3 +22,18 @@ When a skill is added, renamed, or removed, update `README.md`: the Skills table
 ## Local settings
 
 `.claude/settings.local.json` is gitignored — use it for machine-specific permissions, hooks, or overrides.
+
+<!-- rstack:map -->
+## rstack
+- mode: own
+- main: main
+- plan: docs/PLAN.md
+- prd: docs/PRD.md
+- how-it-works: docs/HOW-IT-WORKS.md
+- other docs: README.md
+- learnings: CLAUDE.md
+- conventions: conventional commits, type(component): subject, one line; component is the skill name without `rstack-` (`next`, `land`, …), `rstack` for the router and cross-cutting; branches feat/<slug>, fix/<slug>, chore/<slug>
+- components: rstack, init, next, land, commit, swe-audit, up-to-speed, readme
+- verify:
+  - npx skills add . --list (exit 0 isn't enough: every skill directory must appear in the list)
+<!-- /rstack:map -->
