@@ -36,7 +36,7 @@ When a skill is added, renamed, or removed, update `README.md`: the Skills table
 - learnings: CLAUDE.md
 - decisions: .rstack/decisions.tsv (local)
 - conventions: conventional commits, type(component): subject, one line; component is the skill name (`go`, `next`, `land`, …), `rstack` for cross-cutting; branches feat/<slug>, fix/<slug>, chore/<slug>
-- components: rstack, go, init, next, land, commit, swe-audit, up-to-speed, readme
+- components: rstack, go, init, next, land, commit, crossfire, swe-audit, up-to-speed, readme
 - verify:
   - claude plugin validate . (must end "Validation passed")
   - claude --plugin-dir . plugin details rstack (every directory in skills/ must appear under Skills)
