@@ -27,6 +27,7 @@ Give it only these inputs:
 - the scope and how to get it: `git diff <base>...HEAD`, plus `git diff HEAD` for uncommitted changes, plus every untracked file from `git ls-files --others --exclude-standard`, read in full. New files are often untracked until commit, and a diff alone leaves them out
 - the item text, if you have one
 - the map's verify commands, so it knows what already passed. With no map, say none were given
+- the rules index: the list under `## Rules` in `../next/SKILL.md` from this skill's base directory, with the absolute path of each `rule-<name>/SKILL.md` it names
 - the prompt below
 
 Don't include your own explanations, design notes, or what you think is risky. The critic has to find those itself.
@@ -41,16 +42,21 @@ Hunt, in this order:
 1. Bugs: wrong logic, off-by-one errors, unhandled empty, null, or error cases, races, wrong
    assumptions about callers, broken existing behavior.
 2. Gaps against the stated intent: things it claims to do but doesn't, or does only partly.
-3. Missing or weak tests: behavior the tests don't pin down, or assertions that would pass
+3. Rule breaks, against the rules index you were given. Read a rule's file before objecting
+   under it. Always check: every added file, export, option, flag, layer or dependency the
+   stated intent doesn't need (rule-smallest-diff), and every new LLM or model call with no
+   rule, lookup or script baseline it was scored against (rule-deterministic-first).
+4. Missing or weak tests: behavior the tests don't pin down, or assertions that would pass
    on broken code.
-4. Nits: naming, unclear code, dead code, inconsistency with the code around it, docs that
+5. Nits: naming, unclear code, dead code, inconsistency with the code around it, docs that
    no longer match.
 
 Be specific and be harsh. Don't pad and don't praise. Return a numbered list, one objection
 each, in this format:
 
-<n>. [bug|gap|test|nit] <file>:<line> — <the claim in one sentence>
+<n>. [bug|gap|rule|test|nit] <file>:<line> — <the claim in one sentence>
    Failure: <concrete input or state → wrong result> (required for bug and gap)
+   Rule: <rule-name> (required for rule)
    Fix: <what you'd change>
 
 If you find nothing at a level, say so for that level. Don't invent objections to fill it.
@@ -73,6 +79,7 @@ Rules for the builder:
 - **A defense needs evidence.** "It's fine", "by design", and "unlikely" aren't defenses. If the only support is your own reasoning, say `reasoned` and keep it short. The critic can then press it.
 - **Run a claimed bug's failure scenario before you defend against it.** If it reproduces, accept. If it doesn't, your defense is what you ran and what it printed.
 - **A bug this change causes is never deferred**, even when it shows up in a file the diff didn't touch, such as a caller broken by a changed signature. Defer only what the base branch already had.
+- **A rule objection is defended with what the rule's Gate asks for**, such as the item's words that need an addition, or a baseline and both scores. Without that, accept it.
 - **Nits are cheap.** Accept a nit in touched code when the fix is local and doesn't change behavior. Defend one only when it contradicts a convention the repo states, and cite where.
 - **Don't argue for the sake of it.** You aren't scored on how many objections you defend. A change that survives with three real fixes is a better result than one where every objection was defended.
 
@@ -84,6 +91,7 @@ Send the critic (SendMessage to its ID) every **Defend** with its evidence, ever
 - `stands` on an Accept fix → the fix is incomplete or caused something new. Fix it, or mark it **open**.
 - `stands` on a Defer → defer only if you can show the problem on the base branch. Otherwise treat it as a `bug` or `gap` that stands.
 - `stands` on a `bug` or `gap` → run the critic's new reasoning. If it reproduces, accept and fix. If you still can't make it fail, mark it **open** for the user, with both sides in one line each.
+- `stands` on a `rule` → accept it, or mark it **open** with the item text or baseline you cited.
 - `stands` on a `test` or `nit` → your call. Accept, or record it as defended with the critic's dissent noted.
 
 Stop after this round. One round settles most disputes, and a longer debate only rewards whichever side argues more persistently. Whatever is still disputed goes to the user.

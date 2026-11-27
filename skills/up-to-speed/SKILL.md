@@ -56,6 +56,8 @@ If the map has a `decisions` path and the file exists, read its rows in the wind
 - **In progress**: for each unlanded branch, its last row says which step it reached. Use it for "what's left".
 - **Watch**: rows whose result is `unverified` or `open`, and every `skip` row with its reason.
 - **Why**: when a plan item was split or a Follow-up queued, the row's `why` is the one-line reason. Quote it rather than guessing.
+- **Strikes**: a branch whose last row is a `strike` is mid-fix. List it under Watch with the premise from its `why`.
+- **Premise**: a `premise` row means two fixes failed on one assumption. Quote the premise and whether it held. If its branch has no `green` verify row after it, list it under Watch as stuck. Check this against all of that branch's rows in the file (`awk -F'\t' '$2=="<branch>"'`), not only the last 50.
 
 A row whose decision starts `corrects row <n>:` supersedes line `n` of the file. The format is owned by `rstack:next`'s Decision log section. If the log and git disagree (a `verify green` row on a branch with an `[unverified]` commit), report the mismatch. No `decisions` key or no file → skip this step silently.
 

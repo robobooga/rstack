@@ -11,7 +11,7 @@ rstack is a Claude Code plugin:
 /plugin install rstack@rstack
 ```
 
-This installs all eight skills, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
+This installs all eight skills plus the rules they apply, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
 
 Upgrading from `npx skills add robobooga/rstack`? Remove those `rstack-*` skills first, or you'll have every skill twice under two names.
 
@@ -49,6 +49,8 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 /rstack:up-to-speed  read-only catch-up from plan + git + decision log; `brief` for the top of each loop iteration
 ```
 
+rstack:next and rstack:crossfire also apply a short set of rules, listed below. Rules never fire on their own: next reads them from one index, opens a rule's file when it applies, and cites each rule that changed a decision. To read one yourself, run `/rstack:rule-<name>`.
+
 ## Skills
 
 | Skill | Description |
@@ -61,6 +63,14 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 | [next](skills/next/) | Build the next plan item to done on its own branch — verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, cross-examined by a critic, committed. Stops at the commit. |
 | [swe-audit](skills/swe-audit/) | Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, complexity, error handling, separation of concerns, testing, code smells. Targeted, branch-diff, and full-sweep modes. |
 | [up-to-speed](skills/up-to-speed/) | Bring the user or a fresh agent up to speed on an rstack project — what's built and landed, in progress, blocked or unverified, what's next, and the one command to run next. Read only, with a `brief` form for loops. |
+
+## Rules
+
+| Rule | When it applies, and the rule |
+|------|-----------------|
+| [rule-deterministic-first](skills/rule-deterministic-first/) | Apply before adding an LLM call, or any step that classifies, extracts, routes, or judges. Try a rule, lookup, or script first, and use the model only where that baseline measurably fails. |
+| [rule-smallest-diff](skills/rule-smallest-diff/) | Apply when sizing any change, or when tempted to add an option, a layer, an interface, or a fix the task didn't ask for. Make the smallest change that meets the done condition, and delete before adding. |
+| [rule-two-strikes](skills/rule-two-strikes/) | Apply when two fixes that rest on the same premise have failed the same check. Write the premise down and test it before writing a third fix. |
 
 ## License
 

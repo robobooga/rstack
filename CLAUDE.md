@@ -7,6 +7,7 @@ A plan-driven build loop shipped as a Claude Code plugin. `.claude-plugin/plugin
 - `go` is the router (`/rstack:go`). It picks a route and calls the other skills; it holds no build logic of its own.
 - `rstack:next` owns the done-gate (verify → audit → docs/learnings → plan → commit). Feature, Fix and Refactor routes pass it an item rather than editing the plan, so keep that logic in one place.
 - `rstack:next` owns the decision log format (columns, phases, results, correction rows). `rstack:up-to-speed` reads it. Change both together.
+- A `rule-*` skill needs a line in `rstack:next`'s `## Rules` index, or nothing ever loads it.
 - The `<!-- rstack:map -->` block written by `rstack:init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
 - `skills/swe-audit` is a copy of `swe-audit` in robobooga/skills. Port fixes between the two when either changes.
 
@@ -19,7 +20,7 @@ A plan-driven build loop shipped as a Claude Code plugin. `.claude-plugin/plugin
 
 ## Documentation
 
-When a skill is added, renamed, or removed, update `README.md`: the Skills table (sorted alphabetically, description from the skill's frontmatter) and the "Under the hood" list.
+When a skill is added, renamed, or removed, update `README.md`: the Skills table, or the Rules table for a `rule-*` skill (each sorted alphabetically, description from the skill's frontmatter) and the "Under the hood" list (not for `rule-*` skills, which are never run as commands).
 
 ## Local settings
 
@@ -36,7 +37,7 @@ When a skill is added, renamed, or removed, update `README.md`: the Skills table
 - learnings: CLAUDE.md
 - decisions: .rstack/decisions.tsv (local)
 - conventions: conventional commits, type(component): subject, one line; component is the skill name (`go`, `next`, `land`, …), `rstack` for cross-cutting; branches feat/<slug>, fix/<slug>, chore/<slug>
-- components: rstack, go, init, next, land, commit, crossfire, swe-audit, up-to-speed, readme
+- components: rstack, go, init, next, land, commit, crossfire, swe-audit, up-to-speed, readme, rules (any `rule-*` skill)
 - verify:
   - claude plugin validate . (must end "Validation passed")
   - claude --plugin-dir . plugin details rstack (every directory in skills/ must appear under Skills)

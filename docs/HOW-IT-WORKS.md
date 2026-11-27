@@ -2,12 +2,18 @@
 
 ## Overview
 ## Architecture
+
+- **Rules** (`skills/rule-<name>/`): one engineering rule per skill, each with `disable-model-invocation: true` so it never fires on its own. `rstack:next` holds the only index (its `## Rules` section, one line per rule saying when it applies and what it is) and reads a rule's file before applying it. `rstack:crossfire` passes the same index to its critic. A rule that changes a decision is cited in the log's `why` column and on next's Rules line. Adding a rule means a new directory and a line in that index.
+- **Rule template**, under 40 lines: frontmatter `name`, a quoted `description` (when it applies, then the rule), and `disable-model-invocation: true`; then `## The rule` (1–2 sentences), `## When it applies`, `## Bad` and `## Good` (one pair, real TypeScript or Python), and `## Gate` (the observable check that shows it was followed).
+
 ## Key flows
 ## Data
 
-- **Decision log** (map key `decisions`): a TSV, one row per checkpoint, `ts, branch, phase, decision, why, evidence, result`. Written by `rstack:next`, read by `rstack:up-to-speed`. Append-only; corrections are new rows starting `corrects row <n>:` (line number, since `ts` has one-second resolution and isn't unique).
+- **Decision log** (map key `decisions`): a TSV, one row per checkpoint, `ts, branch, phase, decision, why, evidence, result`. Written by `rstack:next`, read by `rstack:up-to-speed`. Append-only; corrections are new rows starting `corrects row <n>:` (line number, since `ts` has one-second resolution and isn't unique). A `cmd:` must be a verify command, except in `strike` and `premise` rows, which cite the command they actually ran.
 ## Decisions
 <!-- Why things are the way they are. Newest first. -->
+
+- **2026-11-28 · Rules load from one index, not from their descriptions, and there are no hooks yet.** Matching descriptions is too unreliable to trigger a dozen rules at the right moment, so rules can't be invoked on their own and `rstack:next` reads one short index every item and opens a rule's file when it applies. Requiring a citation for every rule that changed a decision makes rule use visible in the log. Plugin hooks fire in every repo the plugin is installed in, so none ship until a rule has been broken twice and the planned `rstack:correct` skill turns it into a check. The first three rules target the failure modes seen most: repeating a fix on a wrong premise, building more than the item asked, and reaching for an LLM where a rule would do.
 
 - **2026-11-28 · Crossfire's critic is a fresh subagent, with one rebuttal round.** A critic that shares the builder's conversation inherits its blind spots, so it gets only the diff, the item, and the verify commands. Defenses must cite evidence (a test, a command run, a `file:line`), and a claimed bug is run before it's defended, so the stronger evidence settles an objection, not the more confident agent. One round of rebuttal settles most disputes. Anything still disputed goes to the user as an `open` log row rather than a longer debate. It runs after docs and plan updates so the critic sees the whole commit.
 

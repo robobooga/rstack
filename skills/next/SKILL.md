@@ -30,9 +30,9 @@ Columns, tab-separated, one line per row:
 ts	branch	phase	decision	why	evidence	result
 ```
 
-- **phase**: `pick`, `resume`, `split`, `build` (a fork in the design you chose, and the option you didn't take), `verify`, `audit`, `crossfire`, or `skip`.
+- **phase**: `pick`, `resume`, `split`, `build` (a fork in the design you chose, and the option you didn't take), `verify`, `strike` and `premise` (see Two strikes under Rules), `audit`, `crossfire`, or `skip`.
 - **decision** and **why**: one plain sentence each.
-- **evidence**: a pointer, never prose. One of: a commit SHA, a `path` or `path:line`, or `cmd: <verify command>`.
+- **evidence**: a pointer, never prose. One of: a commit SHA, a `path` or `path:line`, or `cmd: <command>` (a verify command, except in `strike` and `premise` rows).
 - **result**: a short outcome: `started`, `green`, `failed then fixed`, `3 fixed · 2 queued`, `unverified`. Use `open` only for something still unresolved that needs the user. `rstack:up-to-speed` flags every `open` and `unverified` row.
 
 Append with one `printf`, writing the header first if the file doesn't exist. Keep every cell on one line with no tabs, and rewrite any text that has them:
@@ -46,6 +46,18 @@ printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$(git branch --show-
 The log is append-only. A wrong row gets a new row that corrects it, with a decision that starts `corrects row <n>:`, where `n` is the wrong row's line number in the file (append-only keeps line numbers stable; `ts` isn't unique). Never edit or delete a row, including rows from earlier items.
 
 No `decisions` key in the map → skip logging, and say once in the report: `no decision log: re-run /rstack:init to add one`.
+
+## Rules
+
+Rules are short skills in this plugin, named `rule-<name>`, that never fire on their own. This index is the only list of them; `rstack:crossfire` reads it from here. Before a rule shapes a decision, read its file in full: `../rule-<name>/SKILL.md` from this skill's base directory. Cite only rules you read this run.
+
+When a rule changes a decision, name it in that log row's `why` (`rule-smallest-diff: the item asks for one format`) and on the report's Rules line.
+
+- **rule-two-strikes**: two fixes that rest on the same premise have failed the same check. Write the premise down and test it before a third fix.
+- **rule-smallest-diff**: sizing any change. The smallest change that meets the done condition, delete before adding, and every new file, export, option, flag or dependency traces to the item.
+- **rule-deterministic-first**: adding an LLM call, or a step that classifies, extracts, routes or judges. A rule, lookup or script first, and the model only where that baseline measurably fails.
+
+**Two strikes**, steps 4 through 9: a fix that fails its check (a verify run, a reproduction, a test, a crossfire fix) is a strike. **Log** `strike` for each: decision is the fix you tried, why is the premise it rested on, evidence `cmd: <the check that failed>`, result `failed`. When a second strike shares a premise with an earlier one, stop fixing and read `rule-two-strikes`. Test the premise directly, then **Log** `premise`: decision is the premise in one sentence, why is `rule-two-strikes: <what both fixes assumed>`, evidence `cmd: <the command that tested it>` or the test's `path`, result `holds` or `false`. Make the third attempt from what the test showed.
 
 ## 1. Load the map
 
@@ -69,7 +81,9 @@ Create the branch from the up-to-date default branch, following the map's conven
 
 ## 4. Build
 
-Build the item. Where the project has tests, add tests for the new behavior — assert on observable outcomes, not internals. For a bug, reproduce it first and keep the reproduction as a test. If you can't reproduce it, stop and report what you tried. For a refactor, behavior must not change: run verify before starting so you know it was green, and change a test only when it was coupled to internals, never its assertions about behavior.
+Build the item. Where the project has tests, add tests for the new behavior — assert on observable outcomes, not internals. For a bug, reproduce it first and keep the reproduction as a test. If you can't reproduce it, stop and report what you tried. A failed fix here counts toward Two strikes. For a refactor, behavior must not change: run verify before starting so you know it was green, and change a test only when it was coupled to internals, never its assertions about behavior.
+
+Size the change by `rule-smallest-diff`, and check any LLM call or judging step against `rule-deterministic-first`.
 
 **Log** `build` for each real fork: two workable designs and you picked one, or you went past what the item said. Not for routine choices.
 
@@ -132,7 +146,7 @@ Before committing, check the rows this item added (any step skipped gets a `skip
 
 - a SHA resolves with `git cat-file -e <sha>`
 - a `path` or `path:line` exists, and the line is within the file
-- a `cmd:` is one of the map's verify commands
+- a `cmd:` is one of the map's verify commands, except in `strike` and `premise` rows, where it is the command that was run
 
 A row that fails gets a correcting row with evidence that resolves. A committed log (`(committed)` in the map) goes in the same commit as the plan update. A local log is never committed.
 
@@ -149,6 +163,7 @@ Keep it short:
 Verify:     <command> ✓ … (or UNVERIFIED: why)
 Audit:      <n> fixes applied · <n> follow-ups queued
 Crossfire:  <n> accepted · <n> defended · <n> deferred · <n> open
+Rules:      <rule> → <the choice it changed>, … (or none)
 Docs:       <files touched, or none>
 Learnings:  <entries added, or none>
 Log:        <n> rows, evidence checked (or: no decision log)
