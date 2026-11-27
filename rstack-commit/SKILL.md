@@ -1,28 +1,18 @@
 ---
 name: rstack-commit
-description: Write git commits in Conventional Commits format with the component being touched as the scope, as type(component) then the subject — split into logical commits, with a body that explains why. Used by /rstack-next and /rstack-land for every commit they make; also use directly when the user says "commit this", "write a commit message", or "commit with conventional commits".
+description: Write git commits in Conventional Commits format with the component being touched as the scope, as type(component) then the subject — split into logical commits, one line each (header only, no body or footers). Used by /rstack-next and /rstack-land for every commit they make; also use directly when the user says "commit this", "write a commit message", or "commit with conventional commits".
 ---
 
 # rstack commit
 
 ```
 <type>(<component>): <subject>
-
-<body: why, not what>
-
-<footers>
 ```
 
-Example:
+Every commit is that one line — no body, no footers. Example:
 
 ```
-feat(auth): add refresh-token rotation
-
-Sessions were dropping after an hour because access tokens expired with no
-way to renew them. Rotate the refresh token on each use so a stolen token
-works at most once.
-
-Closes #42
+feat(auth): rotate refresh token on each use
 ```
 
 ## 1. Look before writing
@@ -77,15 +67,15 @@ If a change touches two components, scope it to the one that holds the intent. I
 - Lowercase start, no trailing period, aim for ≤ 50 characters, hard limit 72 for the whole header.
 - Say what changed at the level a reviewer cares about: `fix(cart): keep discount when quantity changes`, not `fix(cart): update cart.ts`.
 
-## 6. Body and footers
+## 6. One line only
 
-- Body when the why isn't obvious from the subject: the problem, the reason for this approach, anything surprising. Wrap at 72. Skip it for trivial commits.
-- **Breaking change:** `!` after the scope (`feat(api)!: drop v1 endpoints`) **and** a `BREAKING CHANGE: <what callers must do>` footer.
-- **Unverified work** (the project has no verify commands, or they couldn't run): add the footer `Unverified: <why>`.
-- Issue references: `Closes #42`, `Refs #17`.
-- Trailers last, such as any attribution lines the environment asks for.
+- No body and no footers. If the why matters, fit it into the subject or leave it for the PR description.
+- **Breaking change:** `!` after the scope (`feat(api)!: drop v1 endpoints`). No `BREAKING CHANGE:` footer.
+- **Unverified work** (the project has no verify commands, or they couldn't run): end the subject with ` [unverified]` (`feat(auth): rotate refresh token [unverified]`), still within 72 characters.
+- Issue references: append `(#42)` to the subject if one applies.
+- No trailers.
 
-Pass multi-line messages with a heredoc (`git commit -F - <<'EOF' … EOF`) so quoting doesn't break them.
+Commit with `git commit -m '<header>'`.
 
 ## 7. Never
 

@@ -30,7 +30,7 @@ Run these, in one batch where you can. Keep output bounded: `--max-count=30` on 
 | An operation stopped halfway | `.git/rebase-merge`, `.git/rebase-apply`, `.git/MERGE_HEAD`, `.git/CHERRY_PICK_HEAD` exist |
 | Landed in the window | `git log <main> --since=<window>` (or `<ref>..<main>`), `--format='%h %ad %s' --date=short` |
 | Unlanded branches | `git for-each-ref refs/heads --format='%(refname:short) %(committerdate:relative)'`, then for each branch other than main, `git log --oneline <main>..<branch>` |
-| Unverified commits | `git log <main> --since=<window> --grep='^Unverified:' --format='%h %s'`, and the same on each unlanded branch |
+| Unverified commits | `git log <main> --since=<window> --grep='\[unverified\]$' --format='%h %s'`, and the same on each unlanded branch |
 | Unpushed work | `git rev-list --count <upstream>..<main>` when main tracks a remote. Use the last-known remote state; don't fetch |
 | Stashes | `git stash list` |
 
@@ -101,4 +101,4 @@ next: <suggested command>
 
 - Never change anything: no file edits, commits, stashes, checkouts, fetches, or pulls. This is what makes it safe to run at the top of every loop iteration.
 - Never guess at work that isn't on disk. If the plan and git disagree (a ticked item with no commit, commits whose item isn't ticked), report the mismatch rather than resolving it.
-- Never run verify commands. Say what was verified only from the commits (an `Unverified:` footer, or none).
+- Never run verify commands. Say what was verified only from the commits (a `[unverified]` subject suffix, or none).

@@ -47,7 +47,7 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 | Skill | Description |
 |-------|-------------|
 | [rstack](rstack/) | Single entry point for the rstack loop — describe the outcome in plain words and it picks the route (set up, next item, feature, fix, refactor, review, plan, land) and runs the rstack skills for it. |
-| [rstack-commit](rstack-commit/) | Write commits in Conventional Commits format with the touched component as the scope, `type(component): subject`, split into logical commits with a why-focused body. Used by every rstack commit. |
+| [rstack-commit](rstack-commit/) | Write commits in Conventional Commits format with the touched component as the scope, `type(component): subject`, split into logical commits, one line each. Used by every rstack commit. |
 | [rstack-init](rstack-init/) | Set a project up for the rstack loop — scaffold the standard docs (PLAN, PRD, HOW-IT-WORKS) in your own repos, or map an existing repo's docs, plan, and verify commands into a local-only file. |
 | [rstack-land](rstack-land/) | Merge a finished rstack branch into the default branch in your own projects — rebase, re-verify, fast-forward merge, clean up. Never pushes unless asked. |
 | [rstack-next](rstack-next/) | Build the next plan item to done on its own branch — verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, committed. Stops at the commit. |
