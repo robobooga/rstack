@@ -1,6 +1,6 @@
 ---
-name: rstack-land
-description: Merge a finished rstack branch back into the default branch in your own projects — rebase onto the latest default branch, re-run verify, fast-forward merge, delete the branch, and confirm the plan is up to date. Does not push unless asked. Use when the user says "land it", "merge it to main", "merge this branch back", or after /rstack-next finishes an item they're happy with.
+name: land
+description: Merge a finished rstack branch back into the default branch in your own projects — rebase onto the latest default branch, re-run verify, fast-forward merge, delete the branch, and confirm the plan is up to date. Does not push unless asked. Use when the user says "land it", "merge it to main", "merge this branch back", or after /rstack:next finishes an item they're happy with.
 ---
 
 # rstack land
@@ -23,7 +23,7 @@ Read the `<!-- rstack:map -->` block from `CLAUDE.md` (or `CLAUDE.local.md`) for
 
 ## 3. Re-verify
 
-Run every verify command from the map on the rebased branch. All must pass. A failure here means the branch and main interact badly: fix it on the branch, commit it with `rstack-commit` (usually `fix(<component>): …`), and re-verify. If the fix isn't small and obvious, stop and report.
+Run every verify command from the map on the rebased branch. All must pass. A failure here means the branch and main interact badly: fix it on the branch, commit it with `rstack:commit` (usually `fix(<component>): …`), and re-verify. If the fix isn't small and obvious, stop and report.
 
 `verify: none` → land it, but say it landed unverified.
 

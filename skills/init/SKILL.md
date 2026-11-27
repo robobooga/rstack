@@ -1,6 +1,6 @@
 ---
-name: rstack-init
-description: Set a project up for the rstack build loop — scaffold the standard docs folder (PLAN.md, PRD.md, HOW-IT-WORKS.md) in your own repos, or map the existing docs, plan source, and verify commands of someone else's repo into a local-only file. Writes the rstack map that /rstack-next and /rstack-land read. Use when starting a project, joining an unfamiliar repo, or when /rstack-next reports no map. Pass "own" or "foreign" to override mode detection.
+name: init
+description: Set a project up for the rstack build loop — scaffold the standard docs folder (PLAN.md, PRD.md, HOW-IT-WORKS.md) in your own repos, or map the existing docs, plan source, and verify commands of someone else's repo into a local-only file. Writes the rstack map that /rstack:next and /rstack:land read. Use when starting a project, joining an unfamiliar repo, or when /rstack:next reports no map. Pass "own" or "foreign" to override mode detection.
 ---
 
 # rstack init
@@ -20,7 +20,7 @@ If a map already exists, show it and ask whether to refresh it rather than overw
 
 ## 2. Find the verify commands
 
-These gate every commit `/rstack-next` makes, so they must be real commands that work today. Look in this order and stop at the first authoritative source:
+These gate every commit `/rstack:next` makes, so they must be real commands that work today. Look in this order and stop at the first authoritative source:
 
 1. **CI config** (`.github/workflows/*`, `.gitlab-ci.yml`, …) — what CI runs is the truth.
 2. **Contributor docs** — `CONTRIBUTING.md`, README "Development" sections.
@@ -37,16 +37,16 @@ These gate every commit `/rstack-next` makes, so they must be real commands that
 
 Run each candidate once. Record the ones that work; for ones that fail on a clean checkout, record them with a note and tell the user. Never invent a command.
 
-If the project has no tests or checks at all, record `verify: none` explicitly — `/rstack-next` will then label its commits unverified instead of claiming done.
+If the project has no tests or checks at all, record `verify: none` explicitly — `/rstack:next` will then label its commits unverified instead of claiming done.
 
 ## 2b. Choose where the decision log lives
 
-`/rstack-next` appends one row per checkpoint (item picked, split, verify result, audit triage, skipped steps) to a TSV decision log, so later sessions can see why an item went the way it did.
+`/rstack:next` appends one row per checkpoint (item picked, split, verify result, audit triage, skipped steps) to a TSV decision log, so later sessions can see why an item went the way it did.
 
 - **Own mode**: ask once. **Committed** (`docs/decisions.tsv`, travels with the branch and lands with it, visible to anyone who reads the repo) or **local** (`.rstack/decisions.tsv`, never committed). For local, add `.rstack/` to `.git/info/exclude`.
 - **Foreign mode**: always local, `.rstack/decisions.tsv`. Don't ask.
 
-Don't create the file. `/rstack-next` writes the header on its first row.
+Don't create the file. `/rstack:next` writes the header on its first row.
 
 ## 3a. Own mode — scaffold the docs
 
@@ -86,7 +86,7 @@ Append (or replace) exactly one block, keeping the HTML markers so skills can fi
 <!-- /rstack:map -->
 ```
 
-`main` is the repo's real default branch (`git symbolic-ref refs/remotes/origin/HEAD`, else whichever of `main`/`master` exists). `components` is the list of commit scopes `rstack-commit` should use: scopes already in `git log`, else the top-level modules or workspace packages. `decisions` is the log path plus `(committed)` or `(local)`. Omit keys that don't apply; `plan` may be a tracker reference like `github issues, label:ready`.
+`main` is the repo's real default branch (`git symbolic-ref refs/remotes/origin/HEAD`, else whichever of `main`/`master` exists). `components` is the list of commit scopes `rstack:commit` should use: scopes already in `git log`, else the top-level modules or workspace packages. `decisions` is the log path plus `(committed)` or `(local)`. Omit keys that don't apply; `plan` may be a tracker reference like `github issues, label:ready`.
 
 ## Templates
 
@@ -94,12 +94,12 @@ Append (or replace) exactly one block, keeping the HTML markers so skills can fi
 ```markdown
 # Plan
 
-`/rstack-next` builds the first unchecked item, top to bottom. Mark an item `(blocked: reason)` to skip it.
+`/rstack:next` builds the first unchecked item, top to bottom. Mark an item `(blocked: reason)` to skip it.
 
 - [ ] First thing to build
 
 ## Follow-ups
-<!-- Cleanups queued by /rstack-next audits — outside the scope of the branch that found them. -->
+<!-- Cleanups queued by /rstack:next audits — outside the scope of the branch that found them. -->
 ```
 
 **PRD.md**
@@ -128,4 +128,4 @@ Append (or replace) exactly one block, keeping the HTML markers so skills can fi
 
 ## Report
 
-Finish with: the mode, the map as written, where the decision log goes, files created, verify commands and whether each passed, and any warnings (gitignored docs, failing checks, `verify: none`). Do not commit — leave that to the user or `/rstack-next`.
+Finish with: the mode, the map as written, where the decision log goes, files created, verify commands and whether each passed, and any warnings (gitignored docs, failing checks, `verify: none`). Do not commit — leave that to the user or `/rstack:next`.

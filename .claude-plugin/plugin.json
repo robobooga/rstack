@@ -1,13 +1,12 @@
 {
   "name": "rstack",
   "version": "0.1.0",
-  "description": "A plan-driven build loop: one /rstack command picks the route (set up, next plan item, feature, fix, refactor, review, plan, land) and runs it to verified, audited, documented, committed.",
+  "description": "A plan-driven build loop: one /rstack:rstack command picks the route (set up, next plan item, feature, fix, refactor, review, plan, land) and runs it to verified, audited, documented, committed.",
   "author": {
     "name": "robobooga"
   },
   "homepage": "https://github.com/robobooga/rstack",
   "repository": "https://github.com/robobooga/rstack",
   "license": "MIT",
-  "keywords": ["workflow", "planning", "git", "code-review", "skills"],
-  "skills": "./"
+  "keywords": ["workflow", "planning", "git", "code-review", "skills"]
 }

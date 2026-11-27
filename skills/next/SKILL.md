@@ -1,5 +1,5 @@
 ---
-name: rstack-next
+name: next
 description: Build the next item in the project plan, all the way to done — on its own branch, verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, committed. Stops at the commit; never pushes, opens PRs, or merges. Use when the user says "build the next thing", "next item", "continue the plan", "what's next", or starts a session wanting to pick up planned work. Pass item text or a number to pick a specific item.
 ---
 
@@ -32,7 +32,7 @@ ts	branch	phase	decision	why	evidence	result
 - **phase**: `pick`, `resume`, `split`, `build` (a fork in the design you chose, and the option you didn't take), `verify`, `audit`, or `skip`.
 - **decision** and **why**: one plain sentence each.
 - **evidence**: a pointer, never prose. One of: a commit SHA, a `path` or `path:line`, or `cmd: <verify command>`.
-- **result**: a short outcome: `started`, `green`, `failed then fixed`, `3 fixed · 2 queued`, `unverified`. Use `open` only for something still unresolved that needs the user. `rstack-up-to-speed` flags every `open` and `unverified` row.
+- **result**: a short outcome: `started`, `green`, `failed then fixed`, `3 fixed · 2 queued`, `unverified`. Use `open` only for something still unresolved that needs the user. `rstack:up-to-speed` flags every `open` and `unverified` row.
 
 Append with one `printf`, writing the header first if the file doesn't exist. Keep every cell on one line with no tabs, and rewrite any text that has them:
 
@@ -44,13 +44,13 @@ printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$(git branch --show-
 
 The log is append-only. A wrong row gets a new row that corrects it, with a decision that starts `corrects row <n>:`, where `n` is the wrong row's line number in the file (append-only keeps line numbers stable; `ts` isn't unique). Never edit or delete a row, including rows from earlier items.
 
-No `decisions` key in the map → skip logging, and say once in the report: `no decision log: re-run /rstack-init to add one`.
+No `decisions` key in the map → skip logging, and say once in the report: `no decision log: re-run /rstack:init to add one`.
 
 ## 1. Load the map
 
 Read the `<!-- rstack:map -->` block from `CLAUDE.md`, or `CLAUDE.local.md` in foreign mode. It gives the plan, docs, learnings file, default branch, conventions, and verify commands.
 
-No map → stop and tell the user to run `/rstack-init`. Don't improvise paths.
+No map → stop and tell the user to run `/rstack:init`. Don't improvise paths.
 
 ## 2. Preflight git and pick the item
 
@@ -86,7 +86,7 @@ Keep the tail of each command's output for the report.
 
 ## 6. Audit and refactor
 
-Audit the **whole branch diff** against the default branch (committed and uncommitted). If the `rstack-swe-audit` skill is installed, invoke it with `diff <default-branch>`. Otherwise review the diff yourself for duplication, dead code, unclear names, magic values, missing error handling, mixed responsibilities, and untested logic.
+Audit the **whole branch diff** against the default branch (committed and uncommitted). Invoke `rstack:swe-audit` with `diff <default-branch>`.
 
 Triage every finding:
 
@@ -129,9 +129,9 @@ Before committing, check the rows this item added (any step skipped gets a `skip
 
 A row that fails gets a correcting row with evidence that resolves. A committed log (`(committed)` in the map) goes in the same commit as the plan update. A local log is never committed.
 
-Commit on the branch with the `rstack-commit` skill: `type(component): subject`, split into logical commits, plan/docs/learnings updates committed with the change they belong to, unverified work marked. If `rstack-commit` isn't installed, follow the same format by hand, or the repo's own convention if it has a different one.
+Commit on the branch with the `rstack:commit` skill: `type(component): subject`, split into logical commits, plan/docs/learnings updates committed with the change they belong to, unverified work marked.
 
-**Stop here.** Do not push, open a PR, or merge — the user does that, or runs `/rstack-land`.
+**Stop here.** Do not push, open a PR, or merge — the user does that, or runs `/rstack:land`.
 
 ## Report
 

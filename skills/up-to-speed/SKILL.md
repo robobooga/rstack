@@ -1,5 +1,5 @@
 ---
-name: rstack-up-to-speed
+name: up-to-speed
 description: "Bring the user or a fresh agent up to speed on an rstack project — what's been built and landed, what's in progress, what's blocked or unverified, what's next, and the one command to run next. Read only. Use at the start of a session or loop iteration, or when the user says \"catch me up\", \"where are we\", \"what's been done\", \"status\", or \"up to speed\". Pass since <ref, date, or duration> to set the window, and brief for a short form meant for loops."
 ---
 
@@ -18,7 +18,7 @@ Rebuild the picture of a project from what's on disk: the plan, git, the decisio
 
 The `<!-- rstack:map -->` block in `CLAUDE.md`, or `CLAUDE.local.md`. Note mode, main branch, plan, learnings file, decision log, verify commands.
 
-No map → the project isn't set up for rstack. Still report what git shows (steps 2 and 3), skip the plan parts, and suggest `/rstack` to set it up.
+No map → the project isn't set up for rstack. Still report what git shows (steps 2 and 3), skip the plan parts, and suggest `/rstack:rstack` to set it up.
 
 ## 2. Read git
 
@@ -41,7 +41,7 @@ Group commits by their `type(component)` scope rather than listing them raw. Ten
 From the plan file in the map:
 
 - **Done in the window**: items ticked by commits in the window. Match them to the commits from step 2.
-- **Up next**: the first unchecked item that isn't `(blocked: …)`. This is what `/rstack-next` would build.
+- **Up next**: the first unchecked item that isn't `(blocked: …)`. This is what `/rstack:next` would build.
 - **Blocked**: every `(blocked: …)` item, with its reason.
 - **Follow-ups**: how many are queued. Name the oldest two or three.
 
@@ -57,7 +57,7 @@ If the map has a `decisions` path and the file exists, read its rows in the wind
 - **Watch**: rows whose result is `unverified` or `open`, and every `skip` row with its reason.
 - **Why**: when a plan item was split or a Follow-up queued, the row's `why` is the one-line reason. Quote it rather than guessing.
 
-A row whose decision starts `corrects row <n>:` supersedes line `n` of the file. The format is owned by `rstack-next`'s Decision log section. If the log and git disagree (a `verify green` row on a branch with an `[unverified]` commit), report the mismatch. No `decisions` key or no file → skip this step silently.
+A row whose decision starts `corrects row <n>:` supersedes line `n` of the file. The format is owned by `rstack:next`'s Decision log section. If the log and git disagree (a `verify green` row on a branch with an `[unverified]` commit), report the mismatch. No `decisions` key or no file → skip this step silently.
 
 ## 4. Work out the state
 
@@ -66,11 +66,11 @@ Name one state, the first that fits:
 | State | Signs | Suggested command |
 |---|---|---|
 | **Interrupted** | A rebase, merge, or cherry-pick stopped halfway | Finish or abort it by hand. Give both commands |
-| **Mid-item** | On an rstack branch with uncommitted changes, or commits whose plan item isn't ticked yet | `/rstack` (resumes the item) |
+| **Mid-item** | On an rstack branch with uncommitted changes, or commits whose plan item isn't ticked yet | `/rstack:rstack` (resumes the item) |
 | **Dirty on main** | Uncommitted changes on main | None. The user decides what they are |
-| **Ready to land** | An rstack branch committed and ticked, not merged, own mode | `/rstack land it` |
-| **Ready for next** | On main, clean, with an unchecked unblocked item | `/rstack` |
-| **Plan empty** | No unchecked unblocked items | `/rstack plan …`, or a Follow-up via `/rstack refactor …` |
+| **Ready to land** | An rstack branch committed and ticked, not merged, own mode | `/rstack:rstack land it` |
+| **Ready for next** | On main, clean, with an unchecked unblocked item | `/rstack:rstack` |
+| **Plan empty** | No unchecked unblocked items | `/rstack:rstack plan …`, or a Follow-up via `/rstack:rstack refactor …` |
 
 Several unlanded branches → list them all, and base the state on the current branch.
 
