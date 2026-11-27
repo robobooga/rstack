@@ -1,0 +1,24 @@
+# rstack
+
+A plan-driven build loop shipped as Claude Code skills. One skill directory per skill at the repo root, each with a `SKILL.md`. No root `SKILL.md`: the skills CLI would then stop searching subfolders.
+
+## How the skills fit together
+
+- `rstack` is the router. It picks a route and calls the other skills; it holds no build logic of its own.
+- `rstack-next` owns the done-gate (verify → audit → docs/learnings → plan → commit). Feature, Fix and Refactor routes pass it an item rather than editing the plan, so keep that logic in one place.
+- The `<!-- rstack:map -->` block written by `rstack-init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
+- `swe-audit` is a copy of the one in robobooga/skills. Port fixes between the two when either changes.
+
+## Rules
+
+- Never mention other people's skill stacks (ones rstack was inspired by) in any file here.
+- Quote or avoid `: ` inside a `description:` frontmatter value. Unquoted, it breaks the YAML and `npx skills` silently skips the skill. Check with `npx skills add . --list` after any frontmatter change.
+- Commits follow `rstack-commit`: `type(component): subject`, component is the skill name without the `rstack-` prefix (`next`, `land`, …), or `rstack` for the router and cross-cutting changes.
+
+## Documentation
+
+When a skill is added, renamed, or removed, update `README.md`: the Skills table (sorted alphabetically, description from the skill's frontmatter) and the "Under the hood" list.
+
+## Local settings
+
+`.claude/settings.local.json` is gitignored — use it for machine-specific permissions, hooks, or overrides.

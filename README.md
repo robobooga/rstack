@@ -1,0 +1,56 @@
+# rstack
+
+A small build loop for planned work, as Claude Code skills. "Done" means correct, clean, documented, and recorded, not just correct.
+
+## Install
+
+```bash
+npx skills add robobooga/rstack --skill '*'
+```
+
+This installs the whole stack, including `swe-audit`, which `/rstack-next` uses for its audit step. To install only one piece, name it instead, e.g. `--skill rstack-commit`.
+
+The Review and Plan routes also use `security-audit` and `deep-dive` when they're installed. Both are in [robobooga/skills](https://github.com/robobooga/skills).
+
+## `/rstack`: the one command to remember
+
+Say what you want in plain words. `/rstack` reads your request plus the project's plan and git state, picks a route, tells you which in one line, and runs it.
+
+```
+/rstack                                  → Next      build the next plan item
+/rstack add CSV export to reports        → Feature   build it, record it in the plan
+/rstack login 500s on empty password     → Fix       reproduce, test, fix
+/rstack clean up the billing follow-up   → Refactor  same behavior, cleaner code
+/rstack review my changes                → Review    swe-audit + security-audit, read only
+/rstack plan the onboarding rewrite      → Plan      break it into plan items
+/rstack land it                          → Land      rebase, re-verify, merge (own projects)
+```
+
+The first run in a project sets it up (Setup route) before doing what you asked. Every route that changes code ends the same way: verified, audited, docs and learnings updated, plan ticked, committed on its own branch, then it stops. It never pushes.
+
+## Under the hood
+
+`/rstack` runs these skills for you. Each also works as a command on its own:
+
+```
+/rstack-init     once per project: docs layout + map of plan, docs, verify commands
+/rstack-next     plan item → branch → build → verify → audit/refactor → docs & learnings → tick plan → commit
+/rstack-land     (own projects) rebase → re-verify → merge to main
+/rstack-commit   type(component): subject commits, used by next and land
+/swe-audit       code-quality audit; rstack-next runs it on the branch diff
+```
+
+## Skills
+
+| Skill | Description |
+|-------|-------------|
+| [rstack](rstack/) | Single entry point for the rstack loop — describe the outcome in plain words and it picks the route (set up, next item, feature, fix, refactor, review, plan, land) and runs the rstack skills for it. |
+| [rstack-commit](rstack-commit/) | Write commits in Conventional Commits format with the touched component as the scope, `type(component): subject`, split into logical commits with a why-focused body. Used by every rstack commit. |
+| [rstack-init](rstack-init/) | Set a project up for the rstack loop — scaffold the standard docs (PLAN, PRD, HOW-IT-WORKS) in your own repos, or map an existing repo's docs, plan, and verify commands into a local-only file. |
+| [rstack-land](rstack-land/) | Merge a finished rstack branch into the default branch in your own projects — rebase, re-verify, fast-forward merge, clean up. Never pushes unless asked. |
+| [rstack-next](rstack-next/) | Build the next plan item to done on its own branch — verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, committed. Stops at the commit. |
+| [swe-audit](swe-audit/) | Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, complexity, error handling, separation of concerns, testing, code smells. Targeted, branch-diff, and full-sweep modes. |
+
+## License
+
+MIT
