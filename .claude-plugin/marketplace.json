@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "rstack",
+  "description": "The rstack build loop as a Claude Code plugin.",
+  "owner": {
+    "name": "robobooga"
+  },
+  "plugins": [
+    {
+      "name": "rstack",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

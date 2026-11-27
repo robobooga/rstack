@@ -4,11 +4,24 @@ A small build loop for planned work, as Claude Code skills. "Done" means correct
 
 ## Install
 
+Pick one way. Installing both gives you every skill twice.
+
+### As a Claude Code plugin
+
+```
+/plugin marketplace add robobooga/rstack
+/plugin install rstack@rstack
+```
+
+This installs all seven skills, and `/plugin update rstack` keeps them current. Plugin skills are namespaced, so the commands are `/rstack:rstack`, `/rstack:rstack-next`, and so on. Asking in plain words ("build the next plan item") works the same either way.
+
+### As standalone skills
+
 ```bash
 npx skills add robobooga/rstack
 ```
 
-Pick the skills to install from the list, or add `--skill '*'` to install all of them without the prompt. The whole stack includes `rstack-swe-audit`, which `/rstack-next` uses for its audit step, so keep it selected.
+Pick the skills to install from the list, or add `--skill '*'` to install all of them without the prompt. The whole stack includes `rstack-swe-audit`, which `/rstack-next` uses for its audit step, so keep it selected. The commands are then `/rstack`, `/rstack-next`, and so on, as written below.
 
 The Review and Plan routes also use `security-audit` and `deep-dive` when they're installed. Both are in [robobooga/skills](https://github.com/robobooga/skills).
 

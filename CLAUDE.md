@@ -15,6 +15,7 @@ A plan-driven build loop shipped as Claude Code skills. One skill directory per 
 - Never mention other people's skill stacks (ones rstack was inspired by) in any file here.
 - Quote or avoid `: ` inside a `description:` frontmatter value. Unquoted, it breaks the YAML and `npx skills` silently skips the skill. Check with `npx skills add . --list` after any frontmatter change.
 - Commits follow `rstack-commit`: `type(component): subject`, component is the skill name without the `rstack-` prefix (`next`, `land`, …), or `rstack` for the router and cross-cutting changes.
+- The repo is also a Claude Code plugin (`.claude-plugin/`). `/plugin update` only picks up a change when `version` in `plugin.json` goes up, so bump it in any commit that changes a skill users should get. Installed as a plugin, skills are invoked as `/rstack:<skill>`.
 
 ## Documentation
 
@@ -38,4 +39,5 @@ When a skill is added, renamed, or removed, update `README.md`: the Skills table
 - components: rstack, init, next, land, commit, swe-audit, up-to-speed, readme
 - verify:
   - npx skills add . --list (exit 0 isn't enough: every skill directory must appear in the list)
+  - claude --plugin-dir . plugin details rstack (every skill directory must appear under Skills)
 <!-- /rstack:map -->
