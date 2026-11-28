@@ -10,6 +10,7 @@ A plan-driven build loop shipped as a Claude Code plugin. `.claude-plugin/plugin
 - A `rule-*` skill needs a line in `rstack:next`'s `## Rules` index, or nothing ever loads it.
 - The `<!-- rstack:map -->` block written by `rstack:init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
 - `skills/swe-audit` is a copy of `swe-audit` in robobooga/skills. Port fixes between the two when either changes.
+- `skills/ui-craft` is adapted from `task-first-ui` in robobooga/skills. Port changes between the two when either changes. rstack's copy differs on purpose: frontmatter and title; a Decide mode instead of Review, and no `review.md` (`ui-audit` reviews); accessibility beats the existing design system; a native-platform note; a generic-design check; the handoff to `ui-audit` in Proof; action toasts stay until dismissed (`behavior.md`, `structure.md`); and the checklist is labelled as selected criteria (`accessibility.md`). `ui-audit` reads `ui-craft/references/accessibility.md`.
 
 ## Rules
 

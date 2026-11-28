@@ -65,7 +65,7 @@ rstack:next and rstack:crossfire also apply a short set of rules, listed below. 
 | [next](skills/next/) | Build the next plan item to done on its own branch — verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, cross-examined by a critic, committed. Stops at the commit. |
 | [swe-audit](skills/swe-audit/) | Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, complexity, error handling, separation of concerns, testing, code smells. Targeted, branch-diff, and full-sweep modes. |
 | [ui-audit](skills/ui-audit/) | Read-only audit of web UI for accessibility, keyboard and focus, forms, states, layout, motion, performance and interface copy, ranked P0 to P3. Targeted, branch-diff, and full-sweep modes. |
-| [ui-craft](skills/ui-craft/) | Design and build UI, and settle design decisions: direction, layout, type, color, states, motion, copy, and which pattern to use. |
+| [ui-craft](skills/ui-craft/) | Design and build UI, and settle design decisions, starting from the job the screen does for a real person: job, structure, system, surface, behavior, proof. |
 | [up-to-speed](skills/up-to-speed/) | Bring the user or a fresh agent up to speed on an rstack project — what's built and landed, in progress, blocked or unverified, what's next, and the one command to run next. Read only, with a `brief` form for loops. |
 
 ## Rules

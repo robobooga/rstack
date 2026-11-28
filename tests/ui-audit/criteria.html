@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="60">
+<style>
+  .note { height: 20px; overflow: hidden; line-height: 20px; }
+  .tip { display: none; position: absolute; top: 40px; }
+  .help:hover + .tip { display: block; }
+</style>
+</head>
+<body>
+<nav><div><a href="/a">Plans</a> <a href="/b">Billing</a> <a href="/c">Team</a> <a href="/d">Docs</a></div></nav>
+<div>
+  <h1>Section 1</h1>
+  <p class="note">Your plan renews on the first of each month and includes every seat on the team.</p>
+  <select aria-label="Region" onchange="location='/region/'+this.value"><option>eu</option><option>us</option></select>
+  <button aria-label="Go">Search invoices</button>
+  <a class="help" href="/help">Help</a><span class="tip">Call us on weekdays.</span>
+  <form action="/login" method="post">
+    <label for="p">Password</label>
+    <input id="p" type="password" autocomplete="off" onpaste="return false">
+    <button>Log in</button>
+  </form>
+  <form action="/transfer" method="post">
+    <label for="amt">Amount to send</label>
+    <input id="amt" name="amt" inputmode="decimal" autocomplete="off">
+    <button>Send money now</button>
+  </form>
+</div>
+</body>
+</html>
