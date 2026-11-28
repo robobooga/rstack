@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsletter</title>
+<style>
+  body { color: #111; background: #fff; }
+  a, button, input { min-height: 44px; }
+  button { color: #111; background: #fff; border: 1px solid #555; }
+  button:focus { outline: none; }
+  button:focus-visible { outline: 2px solid #05c; outline-offset: 2px; }
+  button:disabled { color: #999; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Newsletter</h1>
+  <a href="/home">Home</a>
+  <form action="/subscribe" method="post">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+    <button type="submit">Subscribe</button>
+    <button type="button" disabled>Send a test email</button>
+  </form>
+</main>
+</body>
+</html>

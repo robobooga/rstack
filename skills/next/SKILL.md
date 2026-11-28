@@ -83,6 +83,8 @@ Create the branch from the up-to-date default branch, following the map's conven
 
 Build the item. Where the project has tests, add tests for the new behavior — assert on observable outcomes, not internals. For a bug, reproduce it first and keep the reproduction as a test. If you can't reproduce it, stop and report what you tried. A failed fix here counts toward Two strikes. For a refactor, behavior must not change: run verify before starting so you know it was green, and change a test only when it was coupled to internals, never its assertions about behavior.
 
+If the item changes what a user interface looks like or how it's used, follow `rstack:ui-craft`.
+
 Size the change by `rule-smallest-diff`, and check any LLM call or judging step against `rule-deterministic-first`.
 
 **Log** `build` for each real fork: two workable designs and you picked one, or you went past what the item said. Not for routine choices.
@@ -101,7 +103,7 @@ Keep the tail of each command's output for the report.
 
 ## 6. Audit and refactor
 
-Audit the **whole branch diff** against the default branch (committed and uncommitted). Invoke `rstack:swe-audit` with `diff <default-branch>`.
+Audit the **whole branch diff** against the default branch (committed and uncommitted). Invoke `rstack:swe-audit` with `diff <default-branch>`. If the diff changes web UI files (listed under Modes in `../ui-audit/SKILL.md`), also invoke `rstack:ui-audit` with `diff <default-branch>`. Triage both the same way, and put its `Not checked` list in the report.
 
 Triage every finding:
 
@@ -162,6 +164,7 @@ Keep it short:
 ✓ <item>  on <branch>  (<n> commits)
 Verify:     <command> ✓ … (or UNVERIFIED: why)
 Audit:      <n> fixes applied · <n> follow-ups queued
+UI:         <what rstack:ui-audit couldn't check> (leave out if it didn't run)
 Crossfire:  <n> accepted · <n> defended · <n> deferred · <n> open
 Rules:      <rule> → <the choice it changed>, … (or none)
 Docs:       <files touched, or none>

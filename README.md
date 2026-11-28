@@ -11,7 +11,7 @@ rstack is a Claude Code plugin:
 /plugin install rstack@rstack
 ```
 
-This installs all eight skills plus the rules they apply, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
+This installs all ten skills plus the rules they apply, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
 
 Upgrading from `npx skills add robobooga/rstack`? Remove those `rstack-*` skills first, or you'll have every skill twice under two names.
 
@@ -26,7 +26,7 @@ Say what you want in plain words. `/rstack:go` reads your request plus the proje
 /rstack:go add CSV export to reports       → Feature   build it, record it in the plan
 /rstack:go login 500s on empty password    → Fix       reproduce, test, fix
 /rstack:go clean up the billing follow-up  → Refactor  same behavior, cleaner code
-/rstack:go review my changes               → Review    rstack:swe-audit + security-audit, read only
+/rstack:go review my changes               → Review    code, security and UI audits, read only
 /rstack:go plan the onboarding rewrite     → Plan      break it into plan items
 /rstack:go land it                         → Land      rebase, re-verify, merge (own projects)
 /rstack:go where are we                    → Up to speed  what's done, in progress, next (read only)
@@ -45,6 +45,8 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 /rstack:land         (own projects) rebase → re-verify → merge to main
 /rstack:commit       type(component): subject commits, used by next and land
 /rstack:swe-audit    code-quality audit; rstack:next runs it on the branch diff
+/rstack:ui-audit     web UI audit (accessibility, forms, states, layout); next and Review run it when UI files change
+/rstack:ui-craft     design and build UI, and settle design decisions; next follows it for UI items
 /rstack:crossfire    a fresh critic nitpicks the diff, the builder defends with evidence or fixes; rstack:next runs it before commit
 /rstack:up-to-speed  read-only catch-up from plan + git + decision log; `brief` for the top of each loop iteration
 ```
@@ -62,6 +64,8 @@ rstack:next and rstack:crossfire also apply a short set of rules, listed below. 
 | [land](skills/land/) | Merge a finished rstack branch into the default branch in your own projects — rebase, re-verify, fast-forward merge, clean up. Never pushes unless asked. |
 | [next](skills/next/) | Build the next plan item to done on its own branch — verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, cross-examined by a critic, committed. Stops at the commit. |
 | [swe-audit](skills/swe-audit/) | Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, complexity, error handling, separation of concerns, testing, code smells. Targeted, branch-diff, and full-sweep modes. |
+| [ui-audit](skills/ui-audit/) | Read-only audit of web UI for accessibility, keyboard and focus, forms, states, layout, motion, performance and interface copy, ranked P0 to P3. Targeted, branch-diff, and full-sweep modes. |
+| [ui-craft](skills/ui-craft/) | Design and build UI, and settle design decisions: direction, layout, type, color, states, motion, copy, and which pattern to use. |
 | [up-to-speed](skills/up-to-speed/) | Bring the user or a fresh agent up to speed on an rstack project — what's built and landed, in progress, blocked or unverified, what's next, and the one command to run next. Read only, with a `brief` form for loops. |
 
 ## Rules
