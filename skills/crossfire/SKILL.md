@@ -28,6 +28,7 @@ Give it only these inputs:
 - the item text, if you have one
 - the map's verify commands, so it knows what already passed. With no map, say none were given
 - the rules index: the list under `## Rules` in `../next/SKILL.md` from this skill's base directory, with the absolute path of each `rule-<name>/SKILL.md` it names
+- the absolute path of `../quality-gate/SKILL.md`, and whether the gate ran on this branch: `ran` if the decision log has an `audit` row for this branch naming `rstack:quality-gate`, `skipped` if it has the step 6 `skip` row, `unknown` with no log. This is a fact from the log, not your reasoning
 - the prompt below
 
 Don't include your own explanations, design notes, or what you think is risky. The critic has to find those itself.
@@ -48,15 +49,20 @@ Hunt, in this order:
    rule, lookup or script baseline it was scored against (rule-deterministic-first).
 4. Missing or weak tests: behavior the tests don't pin down, or assertions that would pass
    on broken code.
-5. Nits: naming, unclear code, dead code, inconsistency with the code around it, docs that
+5. A missed quality gate, only if you were told it was `skipped` or `unknown`: read the
+   Triggers section of the quality-gate file and check the diff against it. Each trigger
+   the diff plainly hits is a `gate` objection, citing the line that hits it. Hits only in
+   tests, docs or comments don't count.
+6. Nits: naming, unclear code, dead code, inconsistency with the code around it, docs that
    no longer match.
 
 Be specific and be harsh. Don't pad and don't praise. Return a numbered list, one objection
 each, in this format:
 
-<n>. [bug|gap|rule|test|nit] <file>:<line> — <the claim in one sentence>
+<n>. [bug|gap|rule|test|gate|nit] <file>:<line> — <the claim in one sentence>
    Failure: <concrete input or state → wrong result> (required for bug and gap)
    Rule: <rule-name> (required for rule)
+   Trigger: <the quality-gate trigger it hits> (required for gate)
    Fix: <what you'd change>
 
 If you find nothing at a level, say so for that level. Don't invent objections to fill it.
@@ -80,6 +86,7 @@ Rules for the builder:
 - **Run a claimed bug's failure scenario before you defend against it.** If it reproduces, accept. If it doesn't, your defense is what you ran and what it printed.
 - **A bug this change causes is never deferred**, even when it shows up in a file the diff didn't touch, such as a caller broken by a changed signature. Defer only what the base branch already had.
 - **A rule objection is defended with what the rule's Gate asks for**, such as the item's words that need an addition, or a baseline and both scores. Without that, accept it.
+- **A gate objection is accepted by running the gate**: `rstack:quality-gate` with `diff <base>`, triaging its findings as it says. Under `rstack:next`, log it as an `audit` row. Defend only by showing the cited line isn't the trigger, such as a constant rather than untrusted input.
 - **Nits are cheap.** Accept a nit in touched code when the fix is local and doesn't change behavior. Defend one only when it contradicts a convention the repo states, and cite where.
 - **Don't argue for the sake of it.** You aren't scored on how many objections you defend. A change that survives with three real fixes is a better result than one where every objection was defended.
 
@@ -91,6 +98,7 @@ Send the critic (SendMessage to its ID) every **Defend** with its evidence, ever
 - `stands` on an Accept fix → the fix is incomplete or caused something new. Fix it, or mark it **open**.
 - `stands` on a Defer → defer only if you can show the problem on the base branch. Otherwise treat it as a `bug` or `gap` that stands.
 - `stands` on a `bug` or `gap` → run the critic's new reasoning. If it reproduces, accept and fix. If you still can't make it fail, mark it **open** for the user, with both sides in one line each.
+- `stands` on a `gate` → run the gate.
 - `stands` on a `rule` → accept it, or mark it **open** with the item text or baseline you cited.
 - `stands` on a `test` or `nit` → your call. Accept, or record it as defended with the critic's dissent noted.
 
