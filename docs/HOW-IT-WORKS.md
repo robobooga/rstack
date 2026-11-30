@@ -13,7 +13,9 @@
 ## Decisions
 <!-- Why things are the way they are. Newest first. -->
 
-- **2026-11-30 · security-audit is standalone.** `rstack:security-audit` is run on demand, never by `rstack:next`, so the loop doesn't pay for a security pass on every item. It mirrors `swe-audit`'s modes, only reports, cites stable check IDs with a CWE, and filters known false positives (DoS, missing hardening, test files, operator-controlled input) before reporting.
+- **2026-11-30 · Audits run through an on-demand quality gate, not every item.** `rstack:next` no longer runs `swe-audit` on every item. `rstack:quality-gate` runs `swe-audit` and `security-audit` together and owns the triage table. It runs when asked (the Gate route of `rstack:go`), or from next step 6 when a trigger was seen during the build: a security-sensitive change, a basic SWE rule break in touched code, or an item that asks for it. The gate is a skill, not logic inside `go`, because both `go` and `next` call it and `go` holds no build logic. Review calls it in `report` mode, so read-only and fixing audits are the same audits.
+
+- **2026-11-30 · security-audit is report only.** `rstack:security-audit` never edits; the quality gate decides what to fix. It mirrors `swe-audit`'s modes, only reports, cites stable check IDs with a CWE, and filters known false positives (DoS, missing hardening, test files, operator-controlled input) before reporting.
 
 - **2026-11-28 · ui-craft is adapted from the standalone task-first UI skill.** Both copies are kept so it still works without the plugin. Reviews stay in `rstack:ui-audit` (one severity scale, P0–P3), and both skills read one checklist of selected WCAG 2.2 AA criteria, `skills/ui-craft/references/accessibility.md`.
 
