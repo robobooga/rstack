@@ -1,13 +1,13 @@
 ---
 name: go
-description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, new feature, bug fix, refactor, review, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:go with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
+description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, new feature, bug fix, refactor, review, quality gate, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:go with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
 ---
 
 # rstack:go
 
-One command, any outcome. Read the request and the repo state, pick **one route**, say which in one line, then run it. The routes reuse the rstack skills, so every route that changes code finishes the same way: verified, audited, documented, recorded, committed on a branch, stopped.
+One command, any outcome. Read the request and the repo state, pick **one route**, say which in one line, then run it. The routes reuse the rstack skills, so every route that changes code finishes the same way: verified, documented, recorded, committed on a branch, stopped.
 
-The individual skills (`/rstack:init`, `/rstack:next`, `/rstack:land`, `/rstack:commit`, `/rstack:crossfire`, `/rstack:up-to-speed`) still work on their own. This skill only decides which to run and with what input.
+The individual skills (`/rstack:init`, `/rstack:next`, `/rstack:quality-gate`, `/rstack:land`, `/rstack:commit`, `/rstack:crossfire`, `/rstack:up-to-speed`) still work on their own. This skill only decides which to run and with what input.
 
 ## 1. Read the state
 
@@ -27,13 +27,14 @@ Go down this list and take the **first** match.
 | 2 | No map, and the route isn't Review | **Setup**, then continue routing the original request |
 | 3 | On an rstack branch with unfinished work, and the request doesn't name different work | **Next** (resume) |
 | 4 | "land", "merge", "ship it", "merge to main" | **Land** |
-| 5 | "review", "audit", "is this safe", "check my changes" | **Review** |
-| 6 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once | **Plan** |
-| 7 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
-| 8 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
-| 9 | "clean up", "refactor", "tidy", "simplify", "pay down" with no behavior change | **Refactor** |
-| 10 | A specific new behavior or change | **Feature** |
-| 11 | No request, or "next", "continue", "what's next" | **Next** if the plan has an unchecked item. Otherwise take **Up to speed** |
+| 5 | "quality gate", "gate this", "harden", "audit and fix", "fix the security and quality issues" | **Gate** |
+| 6 | "review", "audit", "is this safe", "check my changes" | **Review** |
+| 7 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once | **Plan** |
+| 8 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
+| 9 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
+| 10 | "clean up", "refactor", "tidy", "simplify", "pay down" with no behavior change | **Refactor** |
+| 11 | A specific new behavior or change | **Feature** |
+| 12 | No request, or "next", "continue", "what's next" | **Next** if the plan has an unchecked item. Otherwise take **Up to speed** |
 
 **When it's unclear**, take the most likely route and say why in the route line. Ask only when two routes would do substantially different work, for example a request that could be a small fix or a redesign. Ask once, with the two options.
 
@@ -71,8 +72,11 @@ Use the Follow-up the request matched, or the request itself. If the user said o
 Read only. Nothing gets edited or committed.
 
 1. Scope: the branch diff against main when on a branch, uncommitted changes when on main, or the path the user named.
-2. Run `rstack:swe-audit` (`diff <main>` for a branch) and, when the diff touches input handling, auth, secrets, files, network, or dependencies, `security-audit` on the same scope. Add `rstack:ui-audit` when the scope has web UI files (listed under Modes in `../ui-audit/SKILL.md`), passing the scope: `diff <main>` for a branch, no argument on main, or the path. Run only the ones that are installed. If none is, review the diff yourself.
-3. Report the findings, most severe first. Offer, in one line, to apply the fixes in touched code or to queue the rest as Follow-ups.
+2. Run `rstack:quality-gate report` with the scope: `diff <main>` for a branch, no scope on main, or the path. Add `rstack:ui-audit` when the scope has web UI files (listed under Modes in `../ui-audit/SKILL.md`), with the same scope.
+3. Report the findings, most severe first. Offer, in one line, to run the **Gate** route to fix them.
+
+### Gate
+Run `rstack:quality-gate` in fix mode, passing any scope from the request. It runs the SWE and security audits together, fixes what's in touched code, queues the rest as Follow-ups, re-verifies, and commits on a branch. Use it when the user asks, or when a run showed the code is weak on security or basic SWE practice and the user agrees.
 
 ### Plan
 1. Work out what to build with the user. Use `deep-dive` if it's installed. Otherwise ask the few questions that decide scope: the goal, what done looks like, what's out.
