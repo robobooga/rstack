@@ -11,7 +11,7 @@ rstack is a Claude Code plugin:
 /plugin install rstack@rstack
 ```
 
-This installs all ten skills plus the rules they apply, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
+This installs all eleven skills plus the rules they apply, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
 
 Upgrading from `npx skills add robobooga/rstack`? Remove those `rstack-*` skills first, or you'll have every skill twice under two names.
 
@@ -44,6 +44,7 @@ The first run in a project sets it up (Setup route) before doing what you asked.
                      logging each decision to a TSV decision log
 /rstack:land         (own projects) rebase → re-verify → merge to main
 /rstack:commit       type(component): subject commits, used by next and land
+/rstack:security-audit  security audit (injection, auth, secrets, SSRF, dependencies); standalone, run it when you want one
 /rstack:swe-audit    code-quality audit; rstack:next runs it on the branch diff
 /rstack:ui-audit     web UI audit (accessibility, forms, states, layout); next and Review run it when UI files change
 /rstack:ui-craft     design and build UI, and settle design decisions; next follows it for UI items
@@ -63,6 +64,7 @@ rstack:next and rstack:crossfire also apply a short set of rules, listed below. 
 | [init](skills/init/) | Set a project up for the rstack loop — scaffold the standard docs (PLAN, PRD, HOW-IT-WORKS) in your own repos, or map an existing repo's docs, plan, and verify commands into a local-only file. |
 | [land](skills/land/) | Merge a finished rstack branch into the default branch in your own projects — rebase, re-verify, fast-forward merge, clean up. Never pushes unless asked. |
 | [next](skills/next/) | Build the next plan item to done on its own branch — verified, audited and refactored, docs and CLAUDE.md updated, plan ticked, cross-examined by a critic, committed. Stops at the commit. |
+| [security-audit](skills/security-audit/) | Read-only audit for exploitable vulnerabilities — injection, auth and access control, secrets, crypto, XSS, SSRF, XXE, deserialization, file handling, vulnerable dependencies. Every finding traces untrusted input to a sink. Targeted, branch-diff, and full-sweep modes. Standalone: not run by `rstack:next`. |
 | [swe-audit](skills/swe-audit/) | Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, complexity, error handling, separation of concerns, testing, code smells. Targeted, branch-diff, and full-sweep modes. |
 | [ui-audit](skills/ui-audit/) | Read-only audit of web UI for accessibility, keyboard and focus, forms, states, layout, motion, performance and interface copy, ranked P0 to P3. Targeted, branch-diff, and full-sweep modes. |
 | [ui-craft](skills/ui-craft/) | Design and build UI, and settle design decisions, starting from the job the screen does for a real person: job, structure, system, surface, behavior, proof. |

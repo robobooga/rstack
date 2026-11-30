@@ -13,6 +13,8 @@
 ## Decisions
 <!-- Why things are the way they are. Newest first. -->
 
+- **2026-11-30 · security-audit is standalone.** `rstack:security-audit` is run on demand, never by `rstack:next`, so the loop doesn't pay for a security pass on every item. It mirrors `swe-audit`'s modes, only reports, cites stable check IDs with a CWE, and filters known false positives (DoS, missing hardening, test files, operator-controlled input) before reporting.
+
 - **2026-11-28 · ui-craft is adapted from the standalone task-first UI skill.** Both copies are kept so it still works without the plugin. Reviews stay in `rstack:ui-audit` (one severity scale, P0–P3), and both skills read one checklist of selected WCAG 2.2 AA criteria, `skills/ui-craft/references/accessibility.md`.
 
 - **2026-11-28 · UI work is two skills, and the audit is web only.** `rstack:ui-craft` holds design judgment and `rstack:ui-audit` holds checkable defects, so taste never fails an audit. The audit mirrors `swe-audit`'s modes, only reports, and leaves triage to `rstack:next`. Its checks cite stable IDs and a P0–P3 severity, and anything that needs a rendered page is listed as not checked when there isn't one. 24px targets (the WCAG AA minimum) and 44px (comfort on touch) are separate checks. The audit doesn't cover native UI; `ui-craft` does. A grep for the mechanically decidable defects runs before the model reads, scored against it in `tests/ui-audit/BASELINE.md`.

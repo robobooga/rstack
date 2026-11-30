@@ -10,6 +10,7 @@ A plan-driven build loop shipped as a Claude Code plugin. `.claude-plugin/plugin
 - A `rule-*` skill needs a line in `rstack:next`'s `## Rules` index, or nothing ever loads it.
 - The `<!-- rstack:map -->` block written by `rstack:init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
 - `skills/swe-audit` is a copy of `swe-audit` in robobooga/skills. Port fixes between the two when either changes.
+- `skills/security-audit` is adapted from `security-audit` in robobooga/skills. Port fixes between the two when either changes. rstack's copy differs on purpose: frontmatter and title; a `diff [base]` mode; named check IDs; a false-positive filter and precedents; report only; and the web search runs in full sweeps only. It is standalone: `rstack:next` doesn't run it.
 - `skills/ui-craft` is adapted from `task-first-ui` in robobooga/skills. Port changes between the two when either changes. rstack's copy differs on purpose: frontmatter and title; a Decide mode instead of Review, and no `review.md` (`ui-audit` reviews); accessibility beats the existing design system; a native-platform note; a generic-design check; the handoff to `ui-audit` in Proof; action toasts stay until dismissed (`behavior.md`, `structure.md`); and the checklist is labelled as selected criteria (`accessibility.md`). `ui-audit` reads `ui-craft/references/accessibility.md`.
 
 ## Rules
@@ -38,7 +39,7 @@ When a skill is added, renamed, or removed, update `README.md`: the Skills table
 - learnings: CLAUDE.md
 - decisions: .rstack/decisions.tsv (local)
 - conventions: conventional commits, type(component): subject, one line; component is the skill name (`go`, `next`, `land`, …), `rstack` for cross-cutting; branches feat/<slug>, fix/<slug>, chore/<slug>
-- components: rstack, go, init, next, land, commit, crossfire, swe-audit, ui-audit, ui-craft, up-to-speed, readme, rules (any `rule-*` skill)
+- components: rstack, go, init, next, land, commit, crossfire, security-audit, swe-audit, ui-audit, ui-craft, up-to-speed, readme, rules (any `rule-*` skill)
 - verify:
   - claude plugin validate . (must end "Validation passed")
   - claude --plugin-dir . plugin details rstack (every directory in skills/ must appear under Skills)
