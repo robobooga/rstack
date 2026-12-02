@@ -23,7 +23,7 @@ Say what you want in plain words. `/rstack:go` reads your request plus the proje
 
 ```
 /rstack:go                                 → Next      build the next plan item
-/rstack:go do the next three in parallel   → Fleet     one agent per item, then land each on main
+/rstack:go orchestrate the next three      → Fleet     one agent per item, then land each on main (opt-in, asks first)
 /rstack:go add CSV export to reports       → Feature   build it, record it in the plan
 /rstack:go login 500s on empty password    → Fix       reproduce, test, fix
 /rstack:go clean up the billing follow-up  → Refactor  same behavior, cleaner code
@@ -44,7 +44,7 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 /rstack:init         once per project: docs layout + map of plan, docs, verify commands
 /rstack:next         plan item → branch → build → verify → gate (when called for) → docs & learnings → tick plan → crossfire → commit,
                      logging each decision to a TSV decision log
-/rstack:fleet        several plan items at once: one builder agent per item in its own worktree, then review, crossfire
+/rstack:fleet        (opt-in, never suggested) several plan items at once: one builder agent per item in its own worktree, then review, crossfire
                      and land each on main, check the merged result, stop before pushing
 /rstack:land         (own projects) rebase → re-verify → merge to main
 /rstack:commit       type(component): subject commits, used by next and land
@@ -65,7 +65,7 @@ rstack:next and rstack:crossfire also apply a short set of rules, listed below. 
 |-------|-------------|
 | [commit](skills/commit/) | Write commits in Conventional Commits format with the touched component as the scope, `type(component): subject`, split into logical commits, one line each. Used by every rstack commit. |
 | [crossfire](skills/crossfire/) | Adversarial pre-commit review — a fresh senior-dev critic nitpicks the diff, the builder defends each objection with evidence or accepts it, and real bugs get reproduced and fixed. Run by `rstack:next` before it commits. |
-| [fleet](skills/fleet/) | Build several plan items at once — pick items that won't collide, one builder agent per item in its own worktree, review and crossfire each, land them one by one, check the merged result, clean up. Stops before pushing. |
+| [fleet](skills/fleet/) | Build several plan items at once — pick items that won't collide, one builder agent per item in its own worktree, review and crossfire each, land them one by one, check the merged result, clean up. Opt-in: runs only when asked, and confirms the set first. Stops before pushing. |
 | [go](skills/go/) | Single entry point for the rstack loop — describe the outcome in plain words and it picks the route (set up, next item, parallel fleet, feature, fix, refactor, review, quality gate, plan, land) and runs the rstack skills for it. |
 | [init](skills/init/) | Set a project up for the rstack loop — scaffold the standard docs (PLAN, PRD, HOW-IT-WORKS) in your own repos, or map an existing repo's docs, plan, and verify commands into a local-only file. |
 | [land](skills/land/) | Merge a finished rstack branch into the default branch in your own projects — rebase, re-verify, fast-forward merge, clean up. Never pushes unless asked. |

@@ -1,19 +1,20 @@
 ---
 name: fleet
-description: Build several plan items at once — pick items that won't collide, pin the base commit, run one builder agent per item in its own git worktree, review and crossfire what each hands back, then land the branches one by one (rebase, resolve, verify, fast-forward), check the merged result once, clean up the worktrees, and record it. Stops before pushing. Use when the user says "do the next few in parallel", "spin up agents for these", "fleet", "parallelize the plan", or asks /rstack:go for several items at once with agents. Pass a number of items or the items themselves.
+description: Build several plan items at once — pick items that won't collide, pin the base commit, run one builder agent per item in its own git worktree, review and crossfire what each hands back, then land the branches one by one (rebase, resolve, verify, fast-forward), check the merged result once, clean up the worktrees, and record it. Opt-in and never suggested. Runs only when the user types /rstack:fleet or asks /rstack:go to orchestrate, and it asks the user to confirm the set before launching any builder. Stops before pushing. Pass a number of items or the items themselves.
+disable-model-invocation: true
 ---
 
 # rstack fleet
 
 You are the orchestrator. Builder agents write code. You choose the work, brief the builders, check what comes back, and own everything that touches the default branch. "Done" means the same as in `rstack:next`: correct, clean, documented, recorded. A fleet adds one rule: **main ends green with every item merged.** Each branch passing on its own isn't enough.
 
-Run a fleet only when the user asked for parallel work or agents. Spawning builders costs more than building one item at a time with `rstack:next`.
+A fleet is opt-in. It runs only when the user typed `/rstack:fleet` or asked `rstack:go` to orchestrate, and no rstack skill suggests or offers it. Spawning builders costs more than building one item at a time with `rstack:next`, so the user confirms the set before anything launches (step 2).
 
 Copy this checklist into your task list:
 
 ```
 [ ] 1. Load the map and state
-[ ] 2. Pick a parallel set
+[ ] 2. Pick a parallel set and confirm it
 [ ] 3. Pin the base
 [ ] 4. Brief and launch builders
 [ ] 5. Review and crossfire each hand-back
@@ -35,7 +36,7 @@ Read the `<!-- rstack:map -->` block from `CLAUDE.md`, or `CLAUDE.local.md`. No 
 - Read the plan, and each candidate item in full: its done condition, the files it names, and the PRD and HOW-IT-WORKS sections it touches.
 - **Foreign mode**: run steps 1–5, then remove each worktree and keep its branch (`git worktree remove <path>`), so the user can check the branch out and push it. Report the branches to push and open PRs for, and stop. Landing goes through the repo's own process, as with `rstack:land`.
 
-## 2. Pick a parallel set
+## 2. Pick a parallel set and confirm it
 
 Default 3 items, never more than 4. Take unchecked items in plan order, skipping `(blocked: …)`, and **drop any item that collides** with one already picked:
 
@@ -50,7 +51,9 @@ Small touches to a shared file (an import, one registration line) are fine. The 
 
 Check each picked item for hidden collisions before launching: read the schema or code it will touch. An item that seems to need a migration may fit an existing field, so say so in its brief. Split off any part of an item that belongs to a later item, and commit the split plan with `rstack:commit` before step 3, so the pinned base and the briefs carry the split text.
 
-Say the set in one line, with what you dropped and why. Only one item left after collisions → run `rstack:next` on it instead.
+Only one item left after collisions → say so, and offer to run `rstack:next` on it instead.
+
+**Confirm before launching.** Show the set, one line per item, plus what you dropped and why, and ask the user to confirm. Spawn nothing and commit nothing (not even a split) until they say yes. If they change the set, run the collision tests again and ask again. If they decline, stop.
 
 ## 3. Pin the base
 
