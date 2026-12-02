@@ -1,13 +1,13 @@
 ---
 name: go
-description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, new feature, bug fix, refactor, review, quality gate, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:go with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
+description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, several items in parallel, new feature, bug fix, refactor, review, quality gate, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:go with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
 ---
 
 # rstack:go
 
 One command, any outcome. Read the request and the repo state, pick **one route**, say which in one line, then run it. The routes reuse the rstack skills, so every route that changes code finishes the same way: verified, documented, recorded, committed on a branch, stopped.
 
-The individual skills (`/rstack:init`, `/rstack:next`, `/rstack:quality-gate`, `/rstack:land`, `/rstack:commit`, `/rstack:crossfire`, `/rstack:up-to-speed`) still work on their own. This skill only decides which to run and with what input.
+The individual skills (`/rstack:init`, `/rstack:next`, `/rstack:fleet`, `/rstack:quality-gate`, `/rstack:land`, `/rstack:commit`, `/rstack:crossfire`, `/rstack:up-to-speed`) still work on their own. This skill only decides which to run and with what input.
 
 ## 1. Read the state
 
@@ -29,12 +29,13 @@ Go down this list and take the **first** match.
 | 4 | "land", "merge", "ship it", "merge to main" | **Land** |
 | 5 | "quality gate", "gate this", "harden", "audit and fix", "fix the security and quality issues" | **Gate** |
 | 6 | "review", "audit", "is this safe", "check my changes" | **Review** |
-| 7 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once | **Plan** |
-| 8 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
-| 9 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
-| 10 | "clean up", "refactor", "tidy", "simplify", "pay down" with no behavior change | **Refactor** |
-| 11 | A specific new behavior or change | **Feature** |
-| 12 | No request, or "next", "continue", "what's next" | **Next** if the plan has an unchecked item. Otherwise take **Up to speed** |
+| 7 | Several plan items with explicit parallel or agent wording: "in parallel", "fleet", "spin up agents", "with agents" | **Fleet** |
+| 8 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once that aren't plan items yet | **Plan** |
+| 9 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
+| 10 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
+| 11 | "clean up", "refactor", "tidy", "simplify", "pay down" with no behavior change | **Refactor** |
+| 12 | A specific new behavior or change | **Feature** |
+| 13 | No request, or "next", "continue", "what's next" | **Next** if the plan has an unchecked item. Otherwise take **Up to speed** |
 
 **When it's unclear**, take the most likely route and say why in the route line. Ask only when two routes would do substantially different work, for example a request that could be a small fix or a redesign. Ask once, with the two options.
 
@@ -56,6 +57,9 @@ Run `rstack:init`. If the user's request wasn't just "set up", continue routing 
 
 ### Next
 Run `rstack:next`, passing the item when a specific one was matched. Nothing else to add.
+
+### Fleet
+Run `rstack:fleet`, passing a count or the items when the request names them. It picks items that won't collide, builds each with its own agent in a worktree, and lands them on main one by one. In foreign mode it stops with the reviewed branches instead of landing.
 
 ### Feature
 Turn the request into one plan-item sentence that says what done looks like ("Add CSV export to the reports page, one row per report"). Run `rstack:next` with that text as the item. It builds the item and records it in the plan.
@@ -90,7 +94,7 @@ Run `rstack:land`. In foreign mode it stops and says to push and open a PR. That
 ## 4. Never
 
 - Never route to a route the repo can't take: Land in foreign mode, or any code route with a dirty tree that isn't the resumed item. Report why instead.
-- Never push, open a PR, or merge outside `rstack:land`.
+- Never push, open a PR, or merge outside `rstack:land` and `rstack:fleet`.
 - Never skip a step of a skill because the router called it. The skill's own rules hold.
 
 ## Report
