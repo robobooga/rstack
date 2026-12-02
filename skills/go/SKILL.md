@@ -29,7 +29,7 @@ Go down this list and take the **first** match.
 | 4 | "land", "merge", "ship it", "merge to main" | **Land** |
 | 5 | "quality gate", "gate this", "harden", "audit and fix", "fix the security and quality issues" | **Gate** |
 | 6 | "review", "audit", "is this safe", "check my changes" | **Review** |
-| 7 | Several plan items with explicit parallel or agent wording: "in parallel", "fleet", "spin up agents", "with agents" | **Fleet** |
+| 7 | The user explicitly asks to orchestrate: "orchestrate", "fleet", "run these in parallel with agents". Never take this route on your own, even for several items at once | **Fleet** |
 | 8 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once that aren't plan items yet | **Plan** |
 | 9 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
 | 10 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
@@ -59,7 +59,7 @@ Run `rstack:init`. If the user's request wasn't just "set up", continue routing 
 Run `rstack:next`, passing the item when a specific one was matched. Nothing else to add.
 
 ### Fleet
-Run `rstack:fleet`, passing a count or the items when the request names them. It picks items that won't collide, builds each with its own agent in a worktree, and lands them on main one by one. In foreign mode it stops with the reviewed branches instead of landing.
+Opt-in: only when row 7's wording is in the request. `rstack:fleet` can't be invoked by the model, so read `../fleet/SKILL.md` from this skill's base directory and follow it, passing a count or the items when the request names them. It asks the user to confirm the set before launching. It picks items that won't collide, builds each with its own agent in a worktree, and lands them on main one by one. In foreign mode it stops with the reviewed branches instead of landing.
 
 ### Feature
 Turn the request into one plan-item sentence that says what done looks like ("Add CSV export to the reports page, one row per report"). Run `rstack:next` with that text as the item. It builds the item and records it in the plan.
@@ -95,6 +95,7 @@ Run `rstack:land`. In foreign mode it stops and says to push and open a PR. That
 
 - Never route to a route the repo can't take: Land in foreign mode, or any code route with a dirty tree that isn't the resumed item. Report why instead.
 - Never push, open a PR, or merge outside `rstack:land` and `rstack:fleet`.
+- Never suggest or offer Fleet, in a route line, a report or a "what's next". Several items go to Next one at a time unless the user asks to orchestrate.
 - Never skip a step of a skill because the router called it. The skill's own rules hold.
 
 ## Report
