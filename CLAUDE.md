@@ -5,15 +5,14 @@ A plan-driven build loop shipped as a Claude Code plugin. `.claude-plugin/plugin
 ## How the skills fit together
 
 - `go` is the router (`/rstack:go`). It picks a route and calls the other skills; it holds no build logic of its own.
-- `rstack:next` owns the done-gate (verify → audit when called for → docs/learnings → plan → commit). `rstack:quality-gate` owns audit triage and the triggers that make next run it; next and the Review route call it, they don't run `swe-audit` or `security-audit` directly. Feature, Fix and Refactor routes pass it an item rather than editing the plan, so keep that logic in one place.
+- `rstack:next` owns the done-gate (verify → audit when called for → docs/learnings → plan → commit). `rstack:quality-gate` owns audit triage and the triggers that make next run it; next, fleet and the Review route call it; no other skill runs an audit directly. Feature, Fix and Refactor routes pass it an item rather than editing the plan, so keep that logic in one place.
 - `rstack:fleet` has each builder agent follow `rstack:next`, so build steps change in next only. Its step 6 lands each branch with `rstack:land` steps 2–4, so landing rules (conflicts, re-verify, merge) live in land only. Fleet is opt-in: `disable-model-invocation: true`, `go` reads its file only when the user asks to orchestrate, and no skill may suggest it.
 - `rstack:shape` writes items in the plan's item shape, with `Experiment:` and `Done when:`. `rstack:next` reads both (step 4 runs the experiment, step 5 runs the done check). Change them together. Shape never writes the plan itself: the Plan and Feature routes of `go` do.
 - `rstack:next` owns the decision log format (columns, phases, results, correction rows). `rstack:up-to-speed` reads it. Change both together.
 - A `rule-*` skill needs a line in `rstack:next`'s `## Rules` index, or nothing ever loads it.
 - The `<!-- rstack:map -->` block written by `rstack:init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
-- `skills/swe-audit` is a copy of `swe-audit` in robobooga/skills. Port fixes between the two when either changes.
-- `skills/security-audit` is adapted from `security-audit` in robobooga/skills. Port fixes between the two when either changes. rstack's copy differs on purpose: frontmatter and title; a `diff [base]` mode; named check IDs; a false-positive filter and precedents; report only; and the web search runs in full sweeps only. `rstack:quality-gate` runs it.
-- `skills/ui-craft` is adapted from `task-first-ui` in robobooga/skills. Port changes between the two when either changes. rstack's copy differs on purpose: frontmatter and title; a Decide mode instead of Review, and no `review.md` (`ui-audit` reviews); accessibility beats the existing design system; a native-platform note; a generic-design check; the handoff to `ui-audit` in Proof; action toasts stay until dismissed (`behavior.md`, `structure.md`); and the checklist is labelled as selected criteria (`accessibility.md`). `ui-audit` reads `ui-craft/references/accessibility.md`.
+- `swe-audit`, `security-audit` and `ui-audit` share one shape: the same four modes (targeted, `diff [base]`, path, `full`, each including untracked files), check IDs, report only, and a report ending in `Summary` and `Not checked`. `rstack:quality-gate` is their only caller in the loop and triages all three with one table. Change them together.
+- `ui-audit` reads `ui-craft/references/accessibility.md`: design guidance and the defect checklist share one WCAG summary.
 
 ## Rules
 

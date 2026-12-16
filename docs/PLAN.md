@@ -31,4 +31,3 @@ Every item that adds a skill or a map key also updates `README.md` (Skills table
 ## Follow-ups
 <!-- Cleanups queued by /rstack:next audits — outside the scope of the branch that found them. -->
 - Add a verify check for rules: every `**rule-x**` in next's `## Rules` index has `skills/rule-x/SKILL.md`, under 40 lines, with `disable-model-invocation: true` and a `## Gate`. A renamed rule directory passes both current verify commands. (Found by crossfire on feat/rules.)
-- swe-audit Diff mode leaves out untracked files: "plus uncommitted changes" should also list `git ls-files --others --exclude-standard`, so files a build created before staging get audited. Port the fix to robobooga/skills. (Found by crossfire on feat/crossfire; the gap is already on main.)
