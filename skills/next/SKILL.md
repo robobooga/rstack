@@ -106,7 +106,7 @@ Keep the tail of each command's output for the report.
 
 ## 6. Audit when called for
 
-No audit runs on every item. Watch for the triggers in `../quality-gate/SKILL.md` (Triggers) from step 4 on, and note each when you see it. If any was true of this item, run `rstack:quality-gate` with `diff <default-branch>` and the triggers that hit. It runs the audits those triggers call for on the whole branch diff, applies fixes in touched code, queues follow-ups in the plan, and re-runs verify.
+No audit runs on every item. Watch for the triggers in `../quality-gate/SKILL.md` (Triggers) from step 4 on, and note each when you see it. If any was true of this item, run `rstack:quality-gate` with `diff <default-branch>` and `triggers` naming the ones that hit. It runs the audits those triggers call for on the whole branch diff, applies fixes in touched code, queues follow-ups in the plan, and re-runs verify.
 
 **Log** `audit`: the triggers in `why`, the count of fixes applied and follow-ups queued, evidence the plan's Follow-ups `path:line` or the audited `path`. No trigger → **Log** `skip`: `no audit`, why the triggers didn't apply, evidence the plan's path.
 

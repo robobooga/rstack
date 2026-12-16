@@ -99,7 +99,7 @@ Append (or replace) exactly one block, keeping the HTML markers so skills can fi
 - [ ] First thing to build
 
 ## Follow-ups
-<!-- Cleanups queued by /rstack:next audits — outside the scope of the branch that found them. -->
+<!-- Cleanups queued by rstack's audits and crossfire, outside the scope of the branch that found them. -->
 ```
 
 **PRD.md**
@@ -128,4 +128,4 @@ Append (or replace) exactly one block, keeping the HTML markers so skills can fi
 
 ## Report
 
-Finish with: the mode, the map as written, where the decision log goes, files created, verify commands and whether each passed, and any warnings (gitignored docs, failing checks, `verify: none`). Do not commit — leave that to the user or `/rstack:next`.
+Finish with: the mode, the map as written, where the decision log goes, files created, verify commands and whether each passed, and any warnings (gitignored docs, failing checks, `verify: none`). Don't commit: `rstack:go` commits the setup in own mode before it builds anything, and run on its own, that's the user's call.

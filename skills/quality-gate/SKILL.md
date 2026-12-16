@@ -16,6 +16,7 @@ Three audits, one triage. This gate is the only place rstack runs `rstack:swe-au
 | `diff [base]` | Scope is the branch diff against `base` (default: the map's main branch) |
 | `<path>` | Scope is that file or directory |
 | `full` | Scope is the whole codebase. Fix mode applies only Critical and High security fixes and queues the rest |
+| `triggers <list>` | Which triggers below hit, as `rstack:next` saw them (`security`, `swe`, `ui`, `asked`). Default: all of them |
 
 ## Triggers
 
@@ -35,7 +36,7 @@ Security, SWE or Asked → the code audits run. UI, or Asked with UI files in sc
 
 ## 2. Audit
 
-Run the audits the triggers call for, all on the same scope (`diff <base>`, the path, or `full`; on the default branch with no scope, no argument). Run on its own, the gate takes every trigger as hit.
+Run the audits the triggers call for, all on the same scope (`diff <base>`, the path, or `full`; on the default branch with no scope, no argument). Without `triggers`, every trigger counts as hit.
 
 - **Code audits:** `rstack:swe-audit` and `rstack:security-audit`, both every time. That's the point of the gate.
 - **UI audit:** `rstack:ui-audit`, when the scope has UI files.
