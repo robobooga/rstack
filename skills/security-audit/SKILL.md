@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: "Read-only audit of code for exploitable security vulnerabilities — injection, broken auth and access control, secrets exposure, crypto failures, XSS, SSRF, XXE, insecure deserialization, unsafe file handling, and known-vulnerable dependencies. Every finding traces untrusted input to a dangerous sink, with confidence and severity. Call /rstack:security-audit for recently changed files; /rstack:security-audit diff [base] for what the branch changed relative to base (defaults to the repo's default branch); /rstack:security-audit <path> for a file or directory; /rstack:security-audit full to sweep the codebase."
+description: "Read-only audit for exploitable vulnerabilities — injection, auth and access control, secrets, crypto, XSS, SSRF, deserialization, file handling, vulnerable dependencies. Every finding traces untrusted input to a sink. Targeted, diff [base], path and full modes. Run by /rstack:quality-gate."
 ---
 
 # rstack security-audit

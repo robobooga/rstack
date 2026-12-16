@@ -1,6 +1,6 @@
 ---
 name: crossfire
-description: "Adversarial pre-commit review — a fresh senior-dev critic nitpicks the diff, the builder defends each objection with evidence or accepts it, and real bugs get reproduced and fixed. Run by /rstack:next just before it commits; also use directly when the user says \"crossfire this\", \"nitpick my changes\", \"play devil's advocate on this diff\", or \"tear this apart before I commit\". Pass diff [base] for the branch against base (default), or a path."
+description: "Adversarial pre-commit review — a fresh critic attacks the diff, the builder answers each objection with evidence or a fix, one rebuttal round. Run by /rstack:next before it commits; also use for \"crossfire this\" or \"tear this apart\". Pass diff [base] or a path."
 ---
 
 # rstack crossfire

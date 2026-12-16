@@ -1,6 +1,6 @@
 ---
 name: go
-description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, several items in parallel, shape a request, new feature, bug fix, refactor, review, quality gate, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:go with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
+description: "Single entry point for the rstack build loop. Describe the outcome in plain words and it picks the route (setup, next item, feature, fix, refactor, shape, plan, review, gate, land, status), says which, and runs it. Use for /rstack:go, \"rstack this\", or planned project work that names no specific rstack skill."
 ---
 
 # rstack:go

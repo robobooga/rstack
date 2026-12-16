@@ -1,6 +1,6 @@
 ---
 name: fleet
-description: Build several plan items at once — pick items that won't collide, pin the base commit, run one builder agent per item in its own git worktree, review and crossfire what each hands back, then land the branches one by one (rebase, resolve, verify, fast-forward), check the merged result once, clean up the worktrees, and record it. Opt-in and never suggested. Runs only when the user types /rstack:fleet or asks /rstack:go to orchestrate, and it asks the user to confirm the set before launching any builder. Stops before pushing. Pass a number of items or the items themselves.
+description: "Build several plan items at once — one builder agent per item in its own worktree, review and crossfire each, land them on main one by one, check the merged result. Opt-in, confirms the set before launching, stops before pushing. Pass a count or the items."
 disable-model-invocation: true
 ---
 

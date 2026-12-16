@@ -1,6 +1,6 @@
 ---
 name: up-to-speed
-description: "Bring the user or a fresh agent up to speed on an rstack project — what's been built and landed, what's in progress, what's blocked or unverified, what's next, and the one command to run next. Read only. Use at the start of a session or loop iteration, or when the user says \"catch me up\", \"where are we\", \"what's been done\", \"status\", or \"up to speed\". Pass since <ref, date, or duration> to set the window, and brief for a short form meant for loops."
+description: "Read-only catch-up on an rstack project from the plan, git and the decision log — done, in progress, blocked or unverified, next, and the one command to run. Use for \"catch me up\", \"where are we\", \"status\". Pass since <ref, date or duration>, or brief for loops."
 ---
 
 # rstack up to speed

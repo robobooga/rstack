@@ -1,6 +1,6 @@
 ---
 name: next
-description: Build the next item in the project plan, all the way to done — on its own branch, verified, quality-gated when the change calls for it, docs and CLAUDE.md updated, plan ticked, cross-examined by a critic, committed. Stops at the commit; never pushes, opens PRs, or merges. Use when the user says "build the next thing", "next item", "continue the plan", "what's next", or starts a session wanting to pick up planned work. Pass item text or a number to pick a specific item.
+description: "Build the next plan item to done on its own branch — verified, audited when a trigger calls for it, docs and learnings updated, plan ticked, crossfired, committed. Stops at the commit. Use for \"next item\", \"build the next thing\", \"continue the plan\". Pass item text or a number to pick one."
 ---
 
 # rstack next

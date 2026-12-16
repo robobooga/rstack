@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: "Design and build UI, and settle design decisions, starting from the job the screen does for a real person: job, structure, system, surface, behavior, proof. Use when building, restyling or polishing a page, component, form, dashboard or flow, or when asked \"how should this look or work\". Used by /rstack:next for items that change UI. To review or audit existing UI for defects, use /rstack:ui-audit. Web, mobile and desktop; not for backend-only work."
+description: "Design and build UI, and settle design decisions, starting from the job the screen does for a real person — job, structure, system, surface, behavior, proof. Use when building, restyling or polishing UI, or for \"how should this look or work\". Followed by /rstack:next for UI items."
 ---
 
 # rstack ui-craft

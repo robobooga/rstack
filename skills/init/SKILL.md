@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set a project up for the rstack build loop — scaffold the standard docs folder (PLAN.md, PRD.md, HOW-IT-WORKS.md) in your own repos, or map the existing docs, plan source, and verify commands of someone else's repo into a local-only file. Writes the rstack map that /rstack:next and /rstack:land read. Use when starting a project, joining an unfamiliar repo, or when /rstack:next reports no map. Pass "own" or "foreign" to override mode detection.
+description: "Set a project up for rstack — scaffold PLAN, PRD and HOW-IT-WORKS in your own repo, or map someone else's docs, plan and verify commands into a local-only file. Writes the map every rstack skill reads. Pass own or foreign to override detection."
 ---
 
 # rstack init

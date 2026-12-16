@@ -1,6 +1,6 @@
 ---
 name: shape
-description: "Shape a request before it becomes plan items. Name the problem in the field's own words, make the task deeper rather than bigger, pick an outside check that proves it worked, then rewrite it as items with a done condition. Run by the Plan route of /rstack:go, and by the Feature route when a request is vague, big, or new ground. Also use directly when the user says \"shape this\", \"what is this called\", \"what am I missing\", or \"how would an expert do this\"."
+description: "Shape a request before it becomes plan items — name the problem in the field's own words, make it deeper rather than bigger, pick an outside check that proves it worked, and rewrite it as items with a done condition. Run by the Plan and Feature routes of /rstack:go; also use for \"shape this\" or \"what am I missing\"."
 ---
 
 # rstack shape

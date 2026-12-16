@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Write git commits in Conventional Commits format with the component being touched as the scope, as type(component) then the subject — split into logical commits, one line each (header only, no body or footers). Used by /rstack:next and /rstack:land for every commit they make; also use directly when the user says "commit this", "write a commit message", or "commit with conventional commits".
+description: "Commit in Conventional Commits format, type(component) and a one-line subject, split into logical commits. Used by every rstack skill that commits; also use for \"commit this\" or \"write a commit message\"."
 ---
 
 # rstack commit

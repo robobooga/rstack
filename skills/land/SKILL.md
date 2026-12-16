@@ -1,6 +1,6 @@
 ---
 name: land
-description: Merge a finished rstack branch back into the default branch in your own projects — rebase onto the latest default branch, re-run verify, fast-forward merge, delete the branch, and confirm the plan is up to date. Does not push unless asked. Use when the user says "land it", "merge it to main", "merge this branch back", or after /rstack:next finishes an item they're happy with.
+description: "Merge a finished rstack branch into the default branch in your own projects — rebase, re-verify, fast-forward, delete the branch. Never pushes unless asked. Use for \"land it\", \"merge it to main\", or after /rstack:next finishes an item."
 ---
 
 # rstack land
