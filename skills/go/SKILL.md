@@ -1,13 +1,13 @@
 ---
 name: go
-description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, several items in parallel, new feature, bug fix, refactor, review, quality gate, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:go with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
+description: Single entry point for the rstack build loop — describe the outcome you want in plain words and it picks the route (set up, next plan item, several items in parallel, shape a request, new feature, bug fix, refactor, review, quality gate, plan, or land), says which, and runs the rstack skills for it. Use when the user types /rstack:go with or without a request, says "rstack this", or asks for planned project work without naming a specific rstack skill.
 ---
 
 # rstack:go
 
 One command, any outcome. Read the request and the repo state, pick **one route**, say which in one line, then run it. The routes reuse the rstack skills, so every route that changes code finishes the same way: verified, documented, recorded, committed on a branch, stopped.
 
-The individual skills (`/rstack:init`, `/rstack:next`, `/rstack:fleet`, `/rstack:quality-gate`, `/rstack:land`, `/rstack:commit`, `/rstack:crossfire`, `/rstack:up-to-speed`) still work on their own. This skill only decides which to run and with what input.
+The individual skills (`/rstack:init`, `/rstack:next`, `/rstack:fleet`, `/rstack:shape`, `/rstack:quality-gate`, `/rstack:land`, `/rstack:commit`, `/rstack:crossfire`, `/rstack:up-to-speed`) still work on their own. This skill only decides which to run and with what input.
 
 ## 1. Read the state
 
@@ -30,12 +30,13 @@ Go down this list and take the **first** match.
 | 5 | "quality gate", "gate this", "harden", "audit and fix", "fix the security and quality issues" | **Gate** |
 | 6 | "review", "audit", "is this safe", "check my changes" | **Review** |
 | 7 | The user explicitly asks to orchestrate: "orchestrate", "fleet", "run these in parallel with agents". Never take this route on your own, even for several items at once | **Fleet** |
-| 8 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once that aren't plan items yet | **Plan** |
-| 9 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
-| 10 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
-| 11 | "clean up", "refactor", "tidy", "simplify", "pay down" with no behavior change | **Refactor** |
-| 12 | A specific new behavior or change | **Feature** |
-| 13 | No request, or "next", "continue", "what's next" | **Next** if the plan has an unchecked item. Otherwise take **Up to speed** |
+| 8 | "shape this", "what is this called", "what am I missing", "how would an expert do this", with no request to build or plan | **Shape** |
+| 9 | "plan", "think through", "what should we build", "add to the plan", a request for several things at once that aren't plan items yet | **Plan** |
+| 10 | Request matches an unchecked plan item or a Follow-up (same intent, even in other words) | **Next** with that item, or **Refactor** if it's a Follow-up |
+| 11 | Something is broken: an error, a failing test, "X doesn't work", "bug" | **Fix** |
+| 12 | "clean up", "refactor", "tidy", "simplify", "pay down" with no behavior change | **Refactor** |
+| 13 | A specific new behavior or change | **Feature** |
+| 14 | No request, or "next", "continue", "what's next" | **Next** if the plan has an unchecked item. Otherwise take **Up to speed** |
 
 **When it's unclear**, take the most likely route and say why in the route line. Ask only when two routes would do substantially different work, for example a request that could be a small fix or a redesign. Ask once, with the two options.
 
@@ -61,8 +62,13 @@ Run `rstack:next`, passing the item when a specific one was matched. Nothing els
 ### Fleet
 Opt-in: only when row 7's wording is in the request. `rstack:fleet` can't be invoked by the model, so read `../fleet/SKILL.md` from this skill's base directory and follow it, passing a count or the items when the request names them. It asks the user to confirm the set before launching. It picks items that won't collide, builds each with its own agent in a worktree, and lands them on main one by one. In foreign mode it stops with the reviewed branches instead of landing.
 
+### Shape
+Run `rstack:shape` on the request. Report what it found and stop. Write its items into the plan only if the user asks, the way the Plan route does.
+
 ### Feature
-Turn the request into one plan-item sentence that says what done looks like ("Add CSV export to the reports page, one row per report"). Run `rstack:next` with that text as the item. It builds the item and records it in the plan.
+If the request is vague (no clear done condition), big (more than one branch), or new ground for this repo (a field or technique it hasn't used), run `rstack:shape` first. Ask the user its **Decide** choices, once. If it returns one item, use it. More than one means the request is too big for one branch: take the **Plan** route with shape's result. A concrete small change skips shape: turn the request into one plan-item sentence that says what done looks like ("Add CSV export to the reports page, one row per report").
+
+Run `rstack:next` with that text as the item. It builds the item and records it in the plan.
 
 If the request is too big for one branch, take the **Plan** route instead and build the first item it produces only if the user agrees.
 
@@ -84,9 +90,10 @@ Run `rstack:quality-gate` in fix mode, passing any scope from the request. It ru
 
 ### Plan
 1. Work out what to build with the user. Use `deep-dive` if it's installed. Otherwise ask the few questions that decide scope: the goal, what done looks like, what's out.
-2. Write the result into the plan as items small enough for one branch each, in build order, with a clear done condition each. Update the PRD only if goals or scope changed.
-3. In **own** mode, commit the plan with `rstack:commit` (`docs(plan): …`) on the current branch, since `rstack:next` needs a clean tree. Foreign mode with a tracker as the plan: don't modify the tracker. List the items in the report instead.
-4. Stop. Build only if the user asked for that in the same request, and then take **Next**.
+2. Run `rstack:shape` on the result, and ask the user its **Decide** choices.
+3. Write shape's items into the plan, in build order, and list its **Later** scope in the report for the user to plan another time, not in the plan. Update the PRD only if goals or scope changed, including terms from shape that the PRD should use.
+4. In **own** mode, commit the plan with `rstack:commit` (`docs(plan): …`) on the current branch, since `rstack:next` needs a clean tree. Foreign mode with a tracker as the plan: don't modify the tracker. List the items in the report instead.
+5. Stop. Build only if the user asked for that in the same request, and then take **Next**.
 
 ### Land
 Run `rstack:land`. In foreign mode it stops and says to push and open a PR. That's expected, so pass it on as is.
