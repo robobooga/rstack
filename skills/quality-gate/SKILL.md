@@ -1,11 +1,11 @@
 ---
 name: quality-gate
-description: "On-demand quality gate — runs rstack:swe-audit and rstack:security-audit on one scope, then fixes what's in touched code, queues the rest as plan Follow-ups, and re-runs verify. Not part of every build. /rstack:next calls it only when it noticed a security-sensitive change or a basic SWE rule break; /rstack:go runs it when asked to gate, harden or audit-and-fix. Pass report for read-only, and diff [base], a path, or full for the scope."
+description: "The one place rstack runs its audits — swe-audit and security-audit together, plus ui-audit when UI files change — then fixes what's in touched code, queues the rest as plan Follow-ups, and re-runs verify. Run by /rstack:next on a trigger, and by /rstack:go to review, gate or harden. Pass report for read-only, and diff [base], a path, or full for the scope."
 ---
 
 # rstack quality-gate
 
-Two audits, one triage. This gate is the only place rstack runs `rstack:swe-audit` and `rstack:security-audit` together and acts on their findings. It runs when someone asks for it, or when `rstack:next` sees a reason (see Triggers). It never runs on every item.
+Three audits, one triage. This gate is the only place rstack runs `rstack:swe-audit`, `rstack:security-audit` and `rstack:ui-audit` and acts on their findings. It runs when someone asks for it, or when `rstack:next` sees a reason (see Triggers). It never runs on every item.
 
 ## Arguments
 
@@ -23,9 +23,10 @@ Two audits, one triage. This gate is the only place rstack runs `rstack:swe-audi
 
 - **Security:** the change reads untrusted input (requests, uploads, messages, third-party responses), or touches auth, sessions, permissions, secrets, crypto, queries, shell or subprocess calls, deserialization, file paths built from input, outbound requests built from input, CI workflows, or dependency manifests.
 - **SWE:** while building you saw, in code this branch touched, a basic rule break: logic copied rather than reused, an error swallowed or ignored, a function you had to read twice to follow, an unexplained literal, state mutated from far away, or new behavior with no test.
+- **UI:** the diff changes UI files (listed under Modes in `../ui-audit/SKILL.md`).
 - **Asked:** the item or the user asks for an audit, review or hardening.
 
-None true → no gate. The caller reports `Gate: skipped (<reason>)`.
+Security, SWE or Asked → the code audits run. UI, or Asked with UI files in scope → the UI audit runs. None true → no gate. The caller reports `Gate: skipped (<reason>)`.
 
 ## 1. Set up
 
@@ -34,9 +35,12 @@ None true → no gate. The caller reports `Gate: skipped (<reason>)`.
 
 ## 2. Audit
 
-Run `rstack:swe-audit` and `rstack:security-audit` on the same scope (`diff <base>`, the path, or `full`; on the default branch with no scope, no argument). Run both, every time. That's the point of the gate. If one isn't installed, say so in the report and don't stand in for it.
+Run the audits the triggers call for, all on the same scope (`diff <base>`, the path, or `full`; on the default branch with no scope, no argument). Run on its own, the gate takes every trigger as hit.
 
-Merge the findings. Where both audits flag the same line, keep one finding with the security severity. `report` → go to Report.
+- **Code audits:** `rstack:swe-audit` and `rstack:security-audit`, both every time. That's the point of the gate.
+- **UI audit:** `rstack:ui-audit`, when the scope has UI files.
+
+Merge the findings. Where two audits flag the same line, keep one finding at the higher severity, with security severity ranking first. `report` → go to Report.
 
 ## 3. Triage
 
@@ -45,7 +49,7 @@ Merge the findings. Where both audits flag the same line, keep one finding with 
 | In code the scope touched, local fix | **Apply it now** |
 | In code the scope didn't touch | Add to the plan's **Follow-ups**, don't fix |
 | Structural (redesigning a module, moving a boundary), even in touched code | Add to **Follow-ups** with a one-line why, don't rewrite quietly |
-| Critical or High security, anywhere | Fix it if it's local to touched code. Otherwise queue it, and list it under decisions for the user |
+| Critical or High security, or a UI P0, anywhere | Fix it if it's local to touched code. Otherwise queue it, and list it under decisions for the user |
 | Suspected security finding | Don't fix on a guess. Queue it with what would confirm it |
 
 Duplication between new and existing code counts as touched: reuse or extract the existing code rather than leaving a second copy. Size every fix by `rule-smallest-diff` (`../rule-smallest-diff/SKILL.md`).
@@ -67,9 +71,10 @@ After any fix, run **every** verify command from the map. All must pass. A fix t
 Gate: <mode>, scope <scope>
 SWE:       <n> findings · <n> fixed · <n> queued
 Security:  Critical <n> · High <n> · Medium <n> · Low <n> · <n> fixed · <n> queued
+UI:        P0 <n> · P1 <n> · P2 <n> · P3 <n> · <n> fixed · <n> queued   (leave out if it didn't run)
 Verify:    <command> ✓ … (or: not run, report mode)
-Not checked: <from security-audit>
-Decide:    <Critical or High left unfixed, or none>
+Not checked: <from each audit that ran>
+Decide:    <Critical, High or P0 left unfixed, or none>
 ```
 
 In `report` mode, list the findings, most severe first, then offer in one line to run the gate in fix mode.

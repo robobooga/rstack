@@ -104,14 +104,11 @@ Keep the tail of each command's output for the report.
 
 **Log** `verify`: one row per run of the verify set, evidence `cmd: <command>` for the command that decided the result. If it failed first, say what the root cause was in `why`. Log `verify: none` as result `unverified`.
 
-## 6. Audit when it's called for
+## 6. Audit when called for
 
-No audit runs on every item. Two run only when there's a reason, both on the **whole branch diff** against the default branch (committed and uncommitted):
+No audit runs on every item. Watch for the triggers in `../quality-gate/SKILL.md` (Triggers) from step 4 on, and note each when you see it. If any was true of this item, run `rstack:quality-gate` with `diff <default-branch>` and the triggers that hit. It runs the audits those triggers call for on the whole branch diff, applies fixes in touched code, queues follow-ups in the plan, and re-runs verify.
 
-- **Quality gate.** If any trigger in `../quality-gate/SKILL.md` (Triggers) was true of this item, run `rstack:quality-gate` with `diff <default-branch>`. It runs the SWE and security audits, applies fixes in touched code, queues follow-ups in the plan, and re-runs verify. Watch for those triggers from step 4 on and note each when you see it.
-- **UI audit.** If the diff changes web UI files (listed under Modes in `../ui-audit/SKILL.md`), invoke `rstack:ui-audit` with `diff <default-branch>`. Triage its findings with the quality gate's table (step 3 in `../quality-gate/SKILL.md`), re-run all verify commands after fixing, and put its `Not checked` list in the report.
-
-**Log** `audit` for each that ran: which one and its trigger in `why`, the count of fixes applied and follow-ups queued, evidence the plan's Follow-ups `path:line` or the audited `path`. Neither ran → **Log** `skip`: `no audit`, why the triggers didn't apply, evidence the plan's path.
+**Log** `audit`: the triggers in `why`, the count of fixes applied and follow-ups queued, evidence the plan's Follow-ups `path:line` or the audited `path`. No trigger → **Log** `skip`: `no audit`, why the triggers didn't apply, evidence the plan's path.
 
 ## 7. Update docs and learnings
 
@@ -157,8 +154,8 @@ Keep it short:
 ```
 ✓ <item>  on <branch>  (<n> commits)
 Verify:     <command> ✓ … (or UNVERIFIED: why)
-Gate:       <n> fixes applied · <n> follow-ups queued (or: skipped, <reason>)
-UI:         <what rstack:ui-audit couldn't check> (leave out if it didn't run)
+Gate:       <audits run> · <n> fixes applied · <n> follow-ups queued (or: skipped, <reason>)
+Not checked: <from the gate's report> (leave out if it didn't run)
 Crossfire:  <n> accepted · <n> defended · <n> deferred · <n> open
 Rules:      <rule> → <the choice it changed>, … (or none)
 Docs:       <files touched, or none>

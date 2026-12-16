@@ -86,7 +86,7 @@ As each builder reports (don't wait for all), read the report for **what it skip
 
 - **Read the diff yourself**: `git diff <base-sha>...<branch>`. Look hardest at input handling, auth and guards on endpoints, edge cases in domain logic, and any data format change against **existing data**: a new required field that old records lack blocks saving them.
 - **Run `rstack:crossfire`** from the branch's worktree, with `diff <base-sha>` and `item` with the item text. The builders' log rows are in the main checkout's log, not the worktree's, so take the gate status for the critic from that file for this branch. You are the builder in that exchange: fix accepted objections on the branch in its worktree with small commits and tests, then re-run verify there.
-- If a quality-gate trigger or UI files apply and the builder didn't run the audit, run it now the way `rstack:next` step 6 does.
+- If a quality-gate trigger applies and the builder didn't run the gate, run it now the way `rstack:next` step 6 does.
 - Note anything only the merged result can show. Step 7 covers it.
 
 ## 6. Land one by one

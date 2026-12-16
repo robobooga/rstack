@@ -51,10 +51,10 @@ The first run in a project sets it up (Setup route) before doing what you asked.
                      and land each on main, check the merged result, stop before pushing
 /rstack:land         (own projects) rebase → re-verify → merge to main
 /rstack:commit       type(component): subject commits, used by next and land
-/rstack:quality-gate  runs the code-quality and security audits together and fixes what they find; on demand, or by next when it spots a security-sensitive change or a basic SWE break
+/rstack:quality-gate  runs the audits (code quality and security, plus UI when UI files change) and fixes what they find; on demand, or by next on a trigger
 /rstack:security-audit  security audit (injection, auth, secrets, SSRF, dependencies); the quality gate runs it
 /rstack:swe-audit    code-quality audit; the quality gate runs it
-/rstack:ui-audit     web UI audit (accessibility, forms, states, layout); next and Review run it when UI files change
+/rstack:ui-audit     web UI audit (accessibility, forms, states, layout); the quality gate runs it when UI files change
 /rstack:ui-craft     design and build UI, and settle design decisions; next follows it for UI items
 /rstack:crossfire    a fresh critic nitpicks the diff, the builder defends with evidence or fixes; rstack:next runs it before commit
 /rstack:up-to-speed  read-only catch-up from plan + git + decision log; `brief` for the top of each loop iteration

@@ -82,11 +82,11 @@ Use the Follow-up the request matched, or the request itself. If the user said o
 Read only. Nothing gets edited or committed.
 
 1. Scope: the branch diff against main when on a branch, uncommitted changes when on main, or the path the user named.
-2. Run `rstack:quality-gate report` with the scope: `diff <main>` for a branch, no scope on main, or the path. Add `rstack:ui-audit` when the scope has web UI files (listed under Modes in `../ui-audit/SKILL.md`), with the same scope.
+2. Run `rstack:quality-gate report` with the scope: `diff <main>` for a branch, no scope on main, or the path. It runs the code audits, plus the UI audit when the scope has UI files.
 3. Report the findings, most severe first. Offer, in one line, to run the **Gate** route to fix them.
 
 ### Gate
-Run `rstack:quality-gate` in fix mode, passing any scope from the request. It runs the SWE and security audits together, fixes what's in touched code, queues the rest as Follow-ups, re-verifies, and commits on a branch. Use it when the user asks, or when a run showed the code is weak on security or basic SWE practice and the user agrees.
+Run `rstack:quality-gate` in fix mode, passing any scope from the request. It runs the code audits (and the UI audit when UI files are in scope), fixes what's in touched code, queues the rest as Follow-ups, re-verifies, and commits on a branch. Use it when the user asks, or when a run showed the code is weak on security or basic SWE practice and the user agrees.
 
 ### Plan
 1. Work out what to build with the user. Use `deep-dive` if it's installed. Otherwise ask the few questions that decide scope: the goal, what done looks like, what's out.

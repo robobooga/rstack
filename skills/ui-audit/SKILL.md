@@ -1,6 +1,6 @@
 ---
 name: ui-audit
-description: "Read-only audit of web UI for accessibility, keyboard and focus, forms, states, layout, motion, performance and interface copy, with findings ranked P0 to P3. Call /rstack:ui-audit for recently changed UI files; /rstack:ui-audit diff [base] for what the branch changed relative to base (defaults to the repo's default branch); /rstack:ui-audit <path> for a file or directory; /rstack:ui-audit full to sweep the codebase. Run by /rstack:next and the Review route of /rstack:go when UI files change."
+description: "Read-only audit of web UI for accessibility, keyboard and focus, forms, states, layout, motion, performance and interface copy, with findings ranked P0 to P3. Call /rstack:ui-audit for recently changed UI files; /rstack:ui-audit diff [base] for what the branch changed relative to base (defaults to the repo's default branch); /rstack:ui-audit <path> for a file or directory; /rstack:ui-audit full to sweep the codebase. Run by /rstack:quality-gate when UI files change."
 ---
 
 # rstack ui-audit
