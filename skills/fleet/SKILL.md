@@ -38,7 +38,7 @@ Read the `<!-- rstack:map -->` block from `CLAUDE.md`, or `CLAUDE.local.md`. No 
 
 ## 2. Pick a parallel set and confirm it
 
-Default 3 items, never more than 4. Take unchecked items in plan order, skipping `(blocked: …)`, and **drop any item that collides** with one already picked:
+Default 3 items. Take unchecked items in plan order, skipping `(blocked: …)`, and **drop any item that collides** with one already picked:
 
 | Collides when | Why |
 |---|---|
@@ -91,20 +91,13 @@ As each builder reports (don't wait for all), read the report for **what it skip
 
 ## 6. Land one by one
 
-Land the smallest, least conflicting branch first. For each branch:
+Land the smallest, least conflicting branch first. Each branch goes through `rstack:land` steps 2–4 (rebase, conflicts, re-verify, fast-forward; read `../land/SKILL.md` from this skill's base directory), with these differences:
 
-1. In its worktree: `git rebase <main>`.
-2. Resolve conflicts:
-   - **Plan**: keep both sides' ticks and both sides' follow-ups. If both builders minted the same ID or number for new rows, renumber the later one.
-   - **Docs rows both sides added** (decisions, tables, lists): keep both, in a sensible order.
-   - **Code**: resolve when the intent of both sides is clear. If it isn't, `git rebase --abort` and treat the branch as not landed (below). Don't guess.
-3. Run **every** verify command in the worktree. If it fails, fix the root cause on the branch with `rstack:commit` and re-verify, as `rstack:land` step 3 does. If the fix isn't small and obvious, treat the branch as not landed. A fix that changes more than a few lines gets `rstack:crossfire` again before merging.
-4. From the main checkout: `git merge --ff-only <branch>`.
-5. Remove the worktree and branch now, so a later verify on main doesn't pick up its copy of the code. Confirm `git merge-base --is-ancestor <branch> <main>`, then `git worktree remove <path>` (add `-f -f` only for a worktree still locked by a finished agent with a clean `git status`), then `git branch -d <branch>`. Also delete the agent's own worktree branch if the tool made one.
+- Rebase, resolve and verify **in the branch's worktree**. Merge from the main checkout. Main is already current from step 1, so don't fetch again.
+- Where land would stop and report, the branch is **not landed** instead, and the fleet goes on with the next one.
+- After the merge, remove the worktree and branch at once, so a later verify on main doesn't pick up its copy of the code. Confirm `git merge-base --is-ancestor <branch> <main>`, then `git worktree remove <path>` (add `-f -f` only for a worktree still locked by a finished agent with a clean `git status`), then `git branch -d <branch>`. Also delete the agent's own worktree branch if the tool made one.
 
-**Not landed**: a branch you can't rebase cleanly or get green leaves this fleet. Keep the branch, remove its worktree (`git worktree remove`, `-f` if the rebase left changes, after saying what's lost), and list it on the report's Not landed line with the reason. Its item stays unchecked on main.
-
-Use a squash or merge commit only if the map's conventions say so.
+**Not landed**: keep the branch, remove its worktree (`git worktree remove`, `-f` if the rebase left changes, after saying what's lost), and list it on the report's Not landed line with the reason. Its item stays unchecked on main.
 
 ## 7. Check the merged result
 

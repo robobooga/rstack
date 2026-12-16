@@ -5,7 +5,7 @@ description: Merge a finished rstack branch back into the default branch in your
 
 # rstack land
 
-Land one branch onto the default branch, keeping history linear and main always green.
+Land one branch onto the default branch, keeping history linear and main always green. `rstack:fleet` lands each of its branches with steps 2–4 of this skill, so a change here changes both.
 
 ## 1. Check it's landable
 
@@ -19,11 +19,14 @@ Read the `<!-- rstack:map -->` block from `CLAUDE.md` (or `CLAUDE.local.md`) for
 
 1. If the default branch tracks a remote: `git fetch`, then update the local default branch with `git pull --ff-only` (checked out on it, or `git fetch origin <main>:<main>`).
 2. `git rebase <main>` on the branch.
-3. Conflicts: resolve them when the intent of both sides is clear. If it isn't, `git rebase --abort` and report the conflicting files — don't guess.
+3. Resolve conflicts:
+   - **Plan**: keep both sides' ticks and both sides' Follow-ups. If both sides minted the same ID or number for a new row, renumber the later one.
+   - **Rows both sides added** to docs (decisions, tables, lists): keep both, in a sensible order.
+   - **Code**: resolve when the intent of both sides is clear. If it isn't, `git rebase --abort` and report the conflicting files. Don't guess.
 
 ## 3. Re-verify
 
-Run every verify command from the map on the rebased branch. All must pass. A failure here means the branch and main interact badly: fix it on the branch, commit it with `rstack:commit` (usually `fix(<component>): …`), and re-verify. If the fix isn't small and obvious, stop and report.
+Run every verify command from the map on the rebased branch. All must pass. A failure here means the branch and main interact badly: fix the root cause on the branch, commit it with `rstack:commit` (usually `fix(<component>): …`), and re-verify. A fix of more than a few lines gets `rstack:crossfire` before merging. If the fix isn't small and obvious, stop and report.
 
 `verify: none` → land it, but say it landed unverified.
 
