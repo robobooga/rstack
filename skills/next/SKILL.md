@@ -83,6 +83,8 @@ Create the branch from the up-to-date default branch, following the map's conven
 
 Build the item. Where the project has tests, add tests for the new behavior — assert on observable outcomes, not internals. For a bug, reproduce it first and keep the reproduction as a test. If you can't reproduce it, stop and report what you tried. A failed fix here counts toward Two strikes. For a refactor, behavior must not change: run verify before starting so you know it was green, and change a test only when it was coupled to internals, never its assertions about behavior.
 
+If the item has an `Experiment:` (from `rstack:shape`), run that experiment before committing to a design, pick the option it showed works, and **Log** `build` with the result as evidence. Don't ask the user a question an experiment can settle.
+
 If the item changes what a user interface looks like or how it's used, follow `rstack:ui-craft`.
 
 Size the change by `rule-smallest-diff`, and check any LLM call or judging step against `rule-deterministic-first`.
@@ -94,6 +96,7 @@ Size the change by `rule-smallest-diff`, and check any LLM call or judging step 
 Run **every** verify command from the map. All must pass.
 
 - Fix failures at the root cause. Never weaken, skip, or delete a test to get green.
+- If the item's `Done when:` names a check the verify commands don't cover (a real input, a measurement, a reference to compare against), run it too, and keep its output for the report. If you can't run it, the item is **unverified** on that point.
 - If the change is user-visible and you can exercise it (run the CLI, hit the endpoint, drive the UI), do that too — passing tests are evidence, not proof.
 - `verify: none` → the work is **unverified**. Say so in the commit message and report; never call it done.
 
