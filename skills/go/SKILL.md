@@ -66,11 +66,11 @@ Opt-in: only when row 7's wording is in the request. `rstack:fleet` can't be inv
 Run `rstack:shape` on the request. Report what it found and stop. Write its items into the plan only if the user asks, the way the Plan route does.
 
 ### Feature
-If the request is vague (no clear done condition), big (more than one branch), or new ground for this repo (a field or technique it hasn't used), run `rstack:shape` first. Ask the user its **Decide** choices, once. If it returns one item, use it. More than one means the request is too big for one branch: take the **Plan** route with shape's result. A concrete small change skips shape: turn the request into one plan-item sentence that says what done looks like ("Add CSV export to the reports page, one row per report").
+A concrete small change: turn the request into one plan-item sentence that says what done looks like ("Add CSV export to the reports page, one row per report").
 
-Run `rstack:next` with that text as the item. It builds the item and records it in the plan.
+A vague request (no clear done condition), a big one, or new ground for this repo (a field or technique it hasn't used): run `rstack:shape` first, and ask the user its **Decide** choices, once. One item back → use it. More than one → the request is too big for one branch, so take the **Plan** route with shape's result, and build its first item only if the user agrees.
 
-If the request is too big for one branch, take the **Plan** route instead and build the first item it produces only if the user agrees.
+Run `rstack:next` with the item. It builds it and records it in the plan.
 
 ### Fix
 Write the item as the symptom plus how to reproduce it ("Fix: login returns 500 on an empty password; POST /login with password=''"). Run `rstack:next` with it. Its build step reproduces the bug first and keeps the reproduction as a test. If you can't reproduce it, stop before any fix and report what you tried. Don't fix a guess.
