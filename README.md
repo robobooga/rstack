@@ -11,11 +11,11 @@ rstack is a Claude Code plugin:
 /plugin install rstack@rstack
 ```
 
-This installs all thirteen skills plus the rules they apply, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
+This installs all fourteen skills plus the rules they apply, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
 
 Upgrading from `npx skills add robobooga/rstack`? Remove those `rstack-*` skills first, or you'll have every skill twice under two names.
 
-The Plan route also uses `deep-dive` when it's installed. It's in [robobooga/skills](https://github.com/robobooga/skills).
+The Plan route also uses `deep-dive` when it's installed, then `/rstack:shape` to deepen what comes out of it. It's in [robobooga/skills](https://github.com/robobooga/skills).
 
 ## `/rstack:go`: the one command to remember
 
@@ -24,12 +24,13 @@ Say what you want in plain words. `/rstack:go` reads your request plus the proje
 ```
 /rstack:go                                 → Next      build the next plan item
 /rstack:go orchestrate the next three      → Fleet     one agent per item, then land each on main (opt-in, asks first)
-/rstack:go add CSV export to reports       → Feature   build it, record it in the plan
+/rstack:go add CSV export to reports       → Feature   build it, record it in the plan (shaped first when vague or big)
 /rstack:go login 500s on empty password    → Fix       reproduce, test, fix
 /rstack:go clean up the billing follow-up  → Refactor  same behavior, cleaner code
 /rstack:go review my changes               → Review    code, security and UI audits, read only
 /rstack:go gate this branch                → Gate      code and security audits, fix what the branch touched
-/rstack:go plan the onboarding rewrite     → Plan      break it into plan items
+/rstack:go shape this: offline sync        → Shape     expert terms, deeper approach, an outside check, rewritten items
+/rstack:go plan the onboarding rewrite     → Plan      break it into shaped plan items
 /rstack:go land it                         → Land      rebase, re-verify, merge (own projects)
 /rstack:go where are we                    → Up to speed  what's done, in progress, next (read only)
 ```
@@ -44,6 +45,8 @@ The first run in a project sets it up (Setup route) before doing what you asked.
 /rstack:init         once per project: docs layout + map of plan, docs, verify commands
 /rstack:next         plan item → branch → build → verify → gate (when called for) → docs & learnings → tick plan → crossfire → commit,
                      logging each decision to a TSV decision log
+/rstack:shape        request → expert terms, what an expert would do, an outside check → plan items with a runnable done condition;
+                     Plan always runs it, Feature when the request is vague, big or new ground
 /rstack:fleet        (opt-in, never suggested) several plan items at once: one builder agent per item in its own worktree, then review, crossfire
                      and land each on main, check the merged result, stop before pushing
 /rstack:land         (own projects) rebase → re-verify → merge to main
@@ -71,6 +74,7 @@ rstack:next and rstack:crossfire also apply a short set of rules, listed below. 
 | [land](skills/land/) | Merge a finished rstack branch into the default branch in your own projects — rebase, re-verify, fast-forward merge, clean up. Never pushes unless asked. |
 | [next](skills/next/) | Build the next plan item to done on its own branch — verified, quality-gated when the change calls for it, docs and CLAUDE.md updated, plan ticked, cross-examined by a critic, committed. Stops at the commit. |
 | [quality-gate](skills/quality-gate/) | On-demand quality gate — runs `rstack:swe-audit` and `rstack:security-audit` on one scope, fixes what's in touched code, queues the rest as plan Follow-ups, and re-runs verify. Not part of every build; `report` for read only. |
+| [shape](skills/shape/) | Shape a request before it becomes plan items — name the problem in the field's own words, make the task deeper rather than bigger, pick an outside check that proves it worked, then rewrite it as items with a done condition. Run by the Plan and Feature routes of `rstack:go`. |
 | [security-audit](skills/security-audit/) | Read-only audit for exploitable vulnerabilities — injection, auth and access control, secrets, crypto, XSS, SSRF, XXE, deserialization, file handling, vulnerable dependencies. Every finding traces untrusted input to a sink. Targeted, branch-diff, and full-sweep modes. Run by `rstack:quality-gate`. |
 | [swe-audit](skills/swe-audit/) | Audit code for SWE best practices — DRY, SOLID, KISS/YAGNI, naming, complexity, error handling, separation of concerns, testing, code smells. Targeted, branch-diff, and full-sweep modes. |
 | [ui-audit](skills/ui-audit/) | Read-only audit of web UI for accessibility, keyboard and focus, forms, states, layout, motion, performance and interface copy, ranked P0 to P3. Targeted, branch-diff, and full-sweep modes. |
