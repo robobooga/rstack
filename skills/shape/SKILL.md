@@ -42,7 +42,7 @@ Rewrite the request with the new terms, as one plan item per branch, in build or
 
 Leave out `Experiment:` when there's none. Keep each item to what one branch can build and verify.
 
-Don't write the items into the plan here. Hand them back to whoever called: the Plan route writes them, the Feature route passes the first to `rstack:next`. Run on its own, report and stop.
+Don't write the items into the plan here. Hand them back to whoever called: the Plan route writes them, the Feature route passes a single item to `rstack:next` and takes the Plan route for more than one. Run on its own, report and stop.
 
 ## Never
 

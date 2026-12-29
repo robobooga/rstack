@@ -28,7 +28,7 @@ Say what you want in plain words. `/rstack:go` reads your request plus the proje
 /rstack:go login 500s on empty password    → Fix       reproduce, test, fix
 /rstack:go clean up the billing follow-up  → Refactor  same behavior, cleaner code
 /rstack:go review my changes               → Review    code, security and UI audits, read only
-/rstack:go gate this branch                → Gate      code and security audits, fix what the branch touched
+/rstack:go gate this branch                → Gate      code, security and UI audits, fix what the branch touched
 /rstack:go our rules contradict each other  → Reconcile find conflicting instructions, fix the ones you approve
 /rstack:go shape this: offline sync        → Shape     expert terms, deeper approach, an outside check, rewritten items
 /rstack:go plan the onboarding rewrite     → Plan      break it into shaped plan items

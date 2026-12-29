@@ -2,7 +2,7 @@
 
 `/rstack:next` builds the first unchecked item, top to bottom. Mark an item `(blocked: reason)` to skip it.
 
-Every item that adds a skill or a map key also updates `README.md` (Skills table and "Under the hood") and every skill that reads the map.
+Every item that adds a skill or a map key also updates `README.md` (as `CLAUDE.md`'s Documentation section says) and every skill that reads the map.
 
 - [x] **Decision log.** `rstack:init` asks once whether to commit the log, and records `decisions: docs/decisions.tsv` (committed) or `decisions: .rstack/decisions.tsv (local)` in the map. In foreign mode the log is always local and excluded via `.git/info/exclude`. `rstack:next` adds a TSV row (ts, phase, decision, why, evidence, result) at each checkpoint: item picked, split, verify result, audit triage, blast-radius result, any step skipped. That's about 5–8 rows per item, append-only, with evidence as a pointer (SHA, `file:line`, path), never prose. Before committing, it checks that each new row's evidence resolves. `rstack:up-to-speed` reads the log. Done when: a `rstack:next` run on a sample repo leaves checkpoint rows whose evidence all resolves, and up-to-speed reports from them.
 - [x] **Claude Code plugin.** The repo is a plugin (`.claude-plugin/plugin.json`) and its own marketplace (`.claude-plugin/marketplace.json`), so `/plugin marketplace add robobooga/rstack` then `/plugin install rstack@rstack` installs all seven skills. Skills move to `skills/<name>/` and drop the `rstack-` prefix, so they're invoked as `/rstack:next`, `/rstack:commit`, and so on. `npx skills add` is no longer supported. Done when: `claude plugin validate .` passes, `claude --plugin-dir . plugin details rstack` lists every directory in `skills/`, and no file refers to a skill by its old `rstack-` name.
@@ -32,4 +32,3 @@ Every item that adds a skill or a map key also updates `README.md` (Skills table
 ## Follow-ups
 <!-- Cleanups queued by rstack's audits and crossfire, outside the scope of the branch that found them. -->
 - Add a verify check for rules: every `**rule-x**` in next's `## Rules` index has `skills/rule-x/SKILL.md`, under 40 lines, with `disable-model-invocation: true` and a `## Gate`. A renamed rule directory passes both current verify commands. (Found by crossfire on feat/rules.)
-- `skills/quality-gate/SKILL.md:15` says `report` runs "both audits", and `README.md`'s Gate line names only the code and security audits. The gate runs three, with the UI audit when UI files change. (Found by crossfire on feat/reconcile.)

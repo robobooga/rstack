@@ -18,7 +18,7 @@ Pick a mode first:
 | Mode | Trigger | Do |
 |---|---|---|
 | **Build** | New screen, component, or page | All six layers. Write the job brief before any markup. |
-| **Decide** | "Should this be a modal or a page?", "what do you think of this design?" | Write the job brief, then judge the options against layers 1 to 5. Answer with the biggest problems first as `Now / Change / Why`. Don't edit unless asked. For a defect review of existing UI, use `rstack:ui-audit`. |
+| **Decide** | "Should this be a modal or a page?", "what do you think of this design?" | Write the job brief, then judge the options against layers 1 to 5. Answer with the biggest problems first as `Now / Change / Why`. Don't edit unless asked. For a defect review of existing UI, use `rstack:quality-gate` with `report triggers ui` and the path. |
 | **Polish** | "Polish / tighten / finish this" | Layers 5 and 6 on existing work, plus a hierarchy pass from layer 2. Keep the existing visual language. |
 
 ## Before anything: read what exists
@@ -117,7 +117,7 @@ Don't claim it works; check it. Before presenting:
 - **Look at it.** If you can run the app or open the page in a browser, take a screenshot and actually read it. Fix overlap, clipping, misalignment, and blank states before showing.
 - **Platform:** use native elements and modern CSS where they fit (`references/platform.md`). Edit source files and run the project's build; never patch build output.
 
-For web UI, then run `rstack:ui-audit` (`diff <base>` on a branch, which includes uncommitted files), unless `rstack:next` will. If you couldn't render the result, say it is unseen.
+For web UI, then run `rstack:quality-gate` with `report triggers ui` (plus `diff <base>` on a branch, which includes uncommitted files), unless `rstack:next` will. If you couldn't render the result, say it is unseen.
 
 If everything passes on the first attempt, say so plainly. Don't invent problems to show iteration.
 

@@ -164,4 +164,4 @@ Log:        <n> rows, evidence checked (or: no decision log)
 Next up:    <next unchecked item>
 ```
 
-Then list anything the user must decide: open crossfire objections, Critical or High security findings the gate left unfixed, proposed learnings for a foreign repo, blocked items, or a split you made.
+Then list anything the user must decide: open crossfire objections, Critical or High security findings or UI P0s the gate left unfixed, proposed learnings for a foreign repo, blocked items, or a split you made.
