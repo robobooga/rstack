@@ -1,6 +1,6 @@
 ---
 name: reconcile
-description: "Find and fix instructions that contradict each other across CLAUDE.md files, rules, skills, memory and docs, plus claims the code has outgrown and copies that drifted apart. Shows each conflict with both quotes, the side the evidence supports and the exact edit, then applies only what you approve. Use for \"our rules conflict\", \"clean up CLAUDE.md\", \"which instruction is right\"."
+description: "Find and fix instructions that contradict each other across instruction files, rules, skills, memory and docs, plus claims the code has outgrown and copies that drifted apart. Shows each conflict with both quotes, the side the evidence supports and the exact edit, then applies only what you approve. Use for \"our rules conflict\", \"clean up our instructions\", \"which instruction is right\"."
 ---
 
 # rstack reconcile
@@ -11,21 +11,25 @@ Read only until the user approves edits (step 5). The files you read here are th
 
 ## 1. List the sources
 
+Start from the instruction files, rules and memory this session says it loaded, with their paths. They show the file names and folders this setup uses. Then look for the rest of each kind, since some load only later:
+
 | Source | Where | Loads |
 |---|---|---|
-| Managed policy | macOS `/Library/Application Support/ClaudeCode/CLAUDE.md`, Linux `/etc/claude-code/CLAUDE.md` | Always |
-| User | `~/.claude/CLAUDE.md`, `~/.claude/rules/` | Always, in every project, except rules with `paths:`, which load when a matching file is used |
-| Project | `CLAUDE.md`, `.claude/CLAUDE.md` and `CLAUDE.local.md`, here and in each parent directory | Always |
-| Rules | `.claude/rules/**/*.md` | Always, or with `paths:` when a matching file is used |
-| Nested | `CLAUDE.md`, `CLAUDE.local.md` or `.claude/rules/` in a subdirectory | When a file there is used |
+| Managed policy | The organization's instruction file, outside the repo | Always |
+| User | The user's own instruction file and rules, in the agent's config folder in their home directory | Always, in every project, except rules with `paths:` |
+| Project | The project's instruction file and its `.local` variant, here and in each parent directory | Always |
+| Rules | The project's rules folder, subfolders included | Always, or with `paths:` when a matching file is used |
+| Nested | The same files and folders in a subdirectory | When a file there is used |
 | Imports | `@path` in any of the above, up to four hops | With the file that imports it |
-| `AGENTS.md` | `AGENTS.md` and `.claude/AGENTS.md`, here, in each parent and in subdirectories | When imported, or when there's no `CLAUDE.md` or `CLAUDE.local.md` here or above, unless settings say otherwise. Other tools read it either way |
-| Memory | The memory directory this session names, else `autoMemoryDirectory` in settings, else `~/.claude/projects/<project>/memory/` | `MEMORY.md` always, up to 200 lines or 25KB, its topic files on demand |
-| Skills | `.claude/skills/`, `.claude/commands/`, the same two under `~/.claude/`, installed plugins' skills, and `skills/` when the repo is a plugin | Descriptions always, bodies when run |
-| Agents | `.claude/agents/`, `~/.claude/agents/` | Descriptions always, bodies when that agent runs |
+| Other tools | Instruction files for other agents, such as `AGENTS.md` | When imported, or when the setup reads them. Those tools read them either way |
+| Memory | The memory directory this session names | The `MEMORY.md` index always, up to 200 lines or 25KB, its topic files on demand |
+| Skills | Skills and commands in the project's and the user's config folders, installed plugins' skills, and `skills/` when the repo is a plugin | Descriptions always, bodies when run |
+| Agents | Agent definitions in the same two config folders | Descriptions always, bodies when that agent runs |
 | Docs | The plan, PRD, how-it-works and other docs in the `<!-- rstack:map -->` block. With no map, `README.md`, `CONTRIBUTING.md` and `docs/` | When read |
 
-Use `git ls-files` and `git ls-files --others --exclude-standard` to find the project's files, and check for `CLAUDE.local.md` by name, since it's usually ignored. Read each source in full, except personal and plugin skills, commands and agents: read those descriptions, and a body only when its description covers the same subject as a project instruction. Skip secrets, vendored and generated files, and test fixtures.
+A kind this setup doesn't have is skipped. One you expected and couldn't find or read goes under Not checked.
+
+Use `git ls-files` and `git ls-files --others --exclude-standard` to find the project's files, and check for `*.local.md` files by name, since they're usually ignored. Read each source in full, except personal and plugin skills, commands and agents: read those descriptions, and a body only when its description covers the same subject as a project instruction. Skip secrets, vendored and generated files, and test fixtures.
 
 ## 2. Collect what they say
 
@@ -34,11 +38,11 @@ Note each **directive** (do, don't, always, only, use X) and each **claim** (a p
 List the backticked paths that don't exist, before judging any claim by eye. Run this from the repo root:
 
 ```bash
-{ git ls-files -z -co --exclude-standard '*.md'; find . -name CLAUDE.local.md -not -path '*/node_modules/*' -print0; } | xargs -0 grep -noE '`[A-Za-z0-9_.@-]+/[A-Za-z0-9_./@-]*`' /dev/null | tr -d '`' |
+{ git ls-files -z -co --exclude-standard '*.md'; git ls-files -z -oi --exclude-standard '*.local.md'; } | xargs -0 grep -noE '`[A-Za-z0-9_.@-]+/[A-Za-z0-9_./@-]*`' /dev/null | tr -d '`' |
   while IFS=: read -r f l p; do [ -e "$p" ] || [ -e "$(dirname "$f")/$p" ] || echo "$f:$l $p"; done
 ```
 
-It covers the project's own files. Check paths named in memory and `~/.claude/` yourself. Each hit is a lead, not a finding: it may be a branch name, an example, or a file the project creates later. Check commands the same way, against `package.json` scripts, the Makefile or whatever defines them, and check counts and lists by counting.
+It covers the project's own files. Check paths named in memory and the user's own files yourself. Each hit is a lead, not a finding: it may be a branch name, an example, or a file the project creates later. Check commands the same way, against `package.json` scripts, the Makefile or whatever defines them, and check counts and lists by counting.
 
 ## 3. Judge each pair
 
@@ -72,7 +76,7 @@ Use the strongest evidence there is, and cite it:
 
 A newer date alone, or which file it's in, isn't enough. Neither is code that already follows one side: it may be what the rule was written to stop. Without evidence of the kinds above, mark the finding **ask** and give the user both options, with your recommendation if you have one.
 
-Then write the smallest edit that leaves one side. Keep the text in the place that loads when it's needed: always-needed rules in `CLAUDE.md`, rules for certain files under `.claude/rules/` with `paths:`, procedures in their skill, reasons in the how-it-works doc, the user's own preferences in memory. Delete the other copy, or point it at the one you kept. Never settle a conflict with wording that allows both.
+Then write the smallest edit that leaves one side. Keep the text in the place that loads when it's needed: always-needed rules in the project's instruction file, rules for certain files in the rules folder with `paths:`, procedures in their skill, reasons in the how-it-works doc, the user's own preferences in memory. Delete the other copy, or point it at the one you kept. Never settle a conflict with wording that allows both.
 
 ## 5. Report, then apply what's approved
 
@@ -82,7 +86,7 @@ Before editing:
 
 - **Project files:** a dirty tree → stop and ask. On the default branch → create a `docs/reconcile-<yyyy-mm-dd>` branch first, or as the map's conventions say.
 - **Foreign mode** in the map: don't edit tracked files. Leave those edits in the report as proposals.
-- **Personal files** (`~/.claude/`, memory) usually have no git history to go back to. Print the text you're replacing in the reply before you change it. For a file you're deleting, that's the whole file, frontmatter included, even if the report quoted part of it. When you delete a memory file, remove its line from `MEMORY.md` too.
+- **Personal files** (the user's config folder, memory) usually have no git history to go back to. Print the text you're replacing in the reply before you change it. For a file you're deleting, that's the whole file, frontmatter included, even if the report quoted part of it. When you delete a memory file, remove its line from `MEMORY.md` too.
 - **Installed plugin skills and managed policy:** never edit them. Say where the fix belongs.
 
 Apply the approved edits and nothing else. Then search for the wording you removed, to catch a copy you missed, and run the map's verify commands if there's a map. All must pass: fix or undo the edit that broke one, and never commit on red. If the map has a decision log, **Log** one `build` row in `rstack:next`'s format for each contradiction settled: the side kept, why, and its `path:line`. Commit project files with `rstack:commit` and stop. Never push or merge.
@@ -93,12 +97,12 @@ Apply the approved edits and nothing else. Then search for the wording you remov
 Reconcile: <n> files read · <n> contradiction · <n> stale · <n> drift
 
 1. [HIGH] contradiction — <the subject>
-   A: `CLAUDE.md:4` "<quote>"
-   B: `.claude/rules/testing.md:3` "<quote>"
+   A: `<file>:<line>` "<quote>"
+   B: `<file>:<line>` "<quote>"
    Clash: <the situation where both can't be followed>
    Keep:  A, because <evidence with its file:line or commit>   (or: ask, <A or B, and your recommendation>)
-   Edit:  `.claude/rules/testing.md:3` "<old>" → "<new>"   (or: delete)
-   Where: project | this project's memory | every project (~/.claude)
+   Edit:  `<file>:<line>` "<old>" → "<new>"   (or: delete)
+   Where: project | this project's memory | every project (the user's own files)
 
 Not checked: <sources skipped or unreadable, claims you couldn't test, code that breaks a rule>
 ```
