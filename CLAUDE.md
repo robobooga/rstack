@@ -5,7 +5,7 @@ A plan-driven build loop shipped as a Claude Code plugin. `.claude-plugin/plugin
 ## How the skills fit together
 
 - `go` is the router (`/rstack:go`). It picks a route and calls the other skills; it holds no build logic of its own.
-- `rstack:next` owns the done-gate (verify → audit when called for → docs/learnings → plan → crossfire → commit). `rstack:quality-gate` owns audit triage and the triggers that make next run it; next, fleet, crossfire, ui-craft and `go`'s Review and Gate routes call it; no other skill runs an audit directly. Feature, Fix and Refactor routes pass it an item rather than editing the plan, so keep that logic in one place.
+- `rstack:next` owns the done-gate (verify → audit when called for → docs/learnings → plan → crossfire → commit). `rstack:quality-gate` owns audit triage and the triggers that make next run it; next, fleet, crossfire, ui-craft and `go`'s Review and Gate routes call it; no other skill runs a code or UI audit directly. Feature, Fix and Refactor routes pass it an item rather than editing the plan, so keep that logic in one place.
 - `rstack:fleet` has each builder agent follow `rstack:next`, so build steps change in next only. Its step 6 lands each branch with `rstack:land` steps 2–4, so landing rules (conflicts, re-verify, merge) live in land only. Fleet is opt-in: `disable-model-invocation: true`, `go` reads its file only when the user asks to orchestrate, and no skill may suggest it. In this repo, "orchestrate" means `rstack:fleet`, never a personal orchestrate skill.
 - `rstack:shape` writes items in the plan's item shape, with `Experiment:` and `Done when:`. `rstack:next` reads both (step 4 runs the experiment, step 5 runs the done check). Change them together. Shape never writes the plan itself: `go`'s Plan route does, and `rstack:next` records a Feature's item.
 - `rstack:next` owns the decision log format (columns, phases, results, correction rows). `rstack:up-to-speed` reads it. Change both together.
@@ -13,6 +13,7 @@ A plan-driven build loop shipped as a Claude Code plugin. `.claude-plugin/plugin
 - The `<!-- rstack:map -->` block written by `rstack:init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
 - `swe-audit`, `security-audit` and `ui-audit` share one shape: the same four modes (targeted, `diff [base]`, path, `full`, each including untracked files), check IDs, report only, and a report ending in `Summary` and `Not checked`. `rstack:quality-gate` is their only caller in the loop and triages all three with one table. Change them together.
 - `rstack:reconcile` owns conflicts between instruction files, and its source table says what Claude Code loads and when. After changing its checks, re-score it with `tests/reconcile/`.
+- `rstack:prompt-audit` judges instructions against the model that reads them. Contradictions and stale claims stay in `rstack:reconcile`. Despite its name it isn't one of the quality gate's audits: `go` calls it, and it applies approved edits itself.
 - `ui-audit` reads `ui-craft/references/accessibility.md`: design guidance and the defect checklist share one WCAG summary.
 
 ## Rules
@@ -41,7 +42,7 @@ When a skill is added, renamed, or removed, update `README.md`: the Skills table
 - learnings: CLAUDE.md
 - decisions: .rstack/decisions.tsv (local)
 - conventions: conventional commits, type(component): subject, one line; branches feat/<slug>, fix/<slug>, chore/<slug>
-- components: rstack, go, init, next, fleet, shape, land, commit, crossfire, quality-gate, reconcile, security-audit, swe-audit, ui-audit, ui-craft, up-to-speed, readme, plan, rules (any `rule-*` skill)
+- components: rstack, go, init, next, fleet, shape, land, commit, crossfire, quality-gate, reconcile, prompt-audit, security-audit, swe-audit, ui-audit, ui-craft, up-to-speed, readme, plan, rules (any `rule-*` skill)
 - verify:
   - claude plugin validate . (must end "Validation passed")
   - claude --plugin-dir . plugin details rstack (every directory in skills/ must appear under Skills)
