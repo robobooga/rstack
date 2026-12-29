@@ -12,6 +12,7 @@ A plan-driven build loop shipped as a Claude Code plugin. `.claude-plugin/plugin
 - A `rule-*` skill needs a line in `rstack:next`'s `## Rules` index, or nothing ever loads it.
 - The `<!-- rstack:map -->` block written by `rstack:init` is the contract every skill reads. Changing its keys means updating every skill that reads them.
 - `swe-audit`, `security-audit` and `ui-audit` share one shape: the same four modes (targeted, `diff [base]`, path, `full`, each including untracked files), check IDs, report only, and a report ending in `Summary` and `Not checked`. `rstack:quality-gate` is their only caller in the loop and triages all three with one table. Change them together.
+- `rstack:reconcile` owns conflicts between instruction files, and its source table says what Claude Code loads and when. After changing its checks, re-score it with `tests/reconcile/`.
 - `ui-audit` reads `ui-craft/references/accessibility.md`: design guidance and the defect checklist share one WCAG summary.
 
 ## Rules
@@ -40,7 +41,7 @@ When a skill is added, renamed, or removed, update `README.md`: the Skills table
 - learnings: CLAUDE.md
 - decisions: .rstack/decisions.tsv (local)
 - conventions: conventional commits, type(component): subject, one line; component is the skill name (`go`, `next`, `land`, …), `rstack` for cross-cutting; branches feat/<slug>, fix/<slug>, chore/<slug>
-- components: rstack, go, init, next, fleet, shape, land, commit, crossfire, quality-gate, security-audit, swe-audit, ui-audit, ui-craft, up-to-speed, readme, rules (any `rule-*` skill)
+- components: rstack, go, init, next, fleet, shape, land, commit, crossfire, quality-gate, reconcile, security-audit, swe-audit, ui-audit, ui-craft, up-to-speed, readme, rules (any `rule-*` skill)
 - verify:
   - claude plugin validate . (must end "Validation passed")
   - claude --plugin-dir . plugin details rstack (every directory in skills/ must appear under Skills)

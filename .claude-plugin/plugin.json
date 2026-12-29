@@ -1,7 +1,7 @@
 {
   "name": "rstack",
-  "version": "0.9.0",
-  "description": "A plan-driven build loop: one /rstack:go command picks the route (set up, next plan item, parallel fleet, shape, feature, fix, refactor, review, quality gate, plan, land) and runs it to verified, documented, committed.",
+  "version": "0.10.0",
+  "description": "A plan-driven build loop: one /rstack:go command picks the route (set up, next plan item, parallel fleet, shape, feature, fix, refactor, review, quality gate, reconcile, plan, land) and runs it to verified, documented, committed.",
   "author": {
     "name": "robobooga"
   },
