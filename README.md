@@ -1,10 +1,10 @@
 # rstack
 
-A small build loop for planned work, as a Claude Code plugin. "Done" means correct, clean, documented, and recorded, not just correct.
+A small build loop for planned work, installable as a plugin in Claude Code and Codex. "Done" means correct, clean, documented, and recorded.
 
 ## Install
 
-rstack is a Claude Code plugin:
+### Claude Code
 
 ```
 /plugin marketplace add robobooga/rstack
@@ -14,6 +14,15 @@ rstack is a Claude Code plugin:
 This installs all sixteen skills plus the rules they apply, and `/plugin update rstack` keeps them current. Plugin skills are namespaced under `rstack:`, so the commands are `/rstack:go`, `/rstack:next`, `/rstack:land`, and so on. Asking in plain words ("build the next plan item") works too.
 
 Upgrading from `npx skills add robobooga/rstack`? Remove those `rstack-*` skills first, or you'll have every skill twice under two names.
+
+### Codex CLI
+
+```sh
+codex plugin marketplace add robobooga/rstack
+codex plugin add rstack@rstack
+```
+
+To install from a local checkout, run `codex plugin marketplace add .` from the rstack repo root as the first command. In a new Codex session, type `$` and select `go` from rstack. Try `where are we?` for a read-only status check.
 
 The Plan route also uses `deep-dive` when it's installed, then `/rstack:shape` to deepen what comes out of it. It's in [robobooga/skills](https://github.com/robobooga/skills).
 
